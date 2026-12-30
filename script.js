@@ -16,7 +16,7 @@ function likePost(button) {
     }
 }
 
-// Get an embeddable YouTube video ID
+// Find the ID of a YouTube video
 function getYouTubeId(url) {
     try {
         let link = new URL(url);
@@ -32,6 +32,7 @@ function getYouTubeId(url) {
             }
 
             let parts = link.pathname.split("/");
+
             if (["shorts", "embed"].includes(parts[1])) {
                 return parts[2];
             }
@@ -43,6 +44,7 @@ function getYouTubeId(url) {
     return null;
 }
 
+// Add a new food post
 function addPost() {
     let name = document.getElementById("name").value.trim();
     let image = document.getElementById("image").value.trim();
@@ -68,11 +70,13 @@ function addPost() {
         media.title = "Food video";
         media.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
         media.allowFullscreen = true;
+
     } else if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(image)) {
         media = document.createElement("video");
         media.src = image;
         media.controls = true;
         media.playsInline = true;
+
     } else {
         media = document.createElement("img");
         media.src = image;
@@ -96,8 +100,8 @@ function addPost() {
 
     document.getElementById("feed").prepend(post);
 
+    // Clear the boxes
     document.getElementById("name").value = "";
     document.getElementById("image").value = "";
     document.getElementById("caption").value = "";
 }
-
