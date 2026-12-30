@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FoodTok 🍟</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <h1>🍟 FoodTok</h1>
+  <p class="tagline">Discover. Eat. Share. ❤️</p>
+
+  <div class="add-post">
+    <h2>➕ Add a Post</h2>
+
+    <input id="name" placeholder="Restaurant name">
+    <input id="image" placeholder="Food photo URL">
+    <input id="caption" placeholder="Caption">
+
+    <button onclick="addPost()">Post 🍔</button>
+  </div>
+
+  <h2 class="feed-title">🍕 Food Discoveries</h2>
+
+  <div id="feed">
+
+    <!-- Bakery -->
+    <div class="post">
+      <h2>🥐 Local Bakery</h2>
+
+      <iframe
+        src="https://www.youtube.com/embed/d-5Hdm6HY74"
+        title="Bakery Short"
+        allowfullscreen>
+      </iframe>
+
+      <p>POV: You walk into a bakery and see THESE croissants 😍🥐</p>
+      <p>⭐ 5/5</p>
+
+      <button onclick="likePost(this)">
+        ❤️ Like (<span>0</span>)
+      </button>
+    </div>
+
+    <!-- McDonald's -->
+    <div class="post">
+      <h2>🍟 McDonald's</h2>
+
+      <img
+        src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600"
+        alt="French fries">
+
+      <p>Super tasty fries!</p>
+      <p>⭐ 4/5</p>
+
+      <button onclick="likePost(this)">
+        ❤️ Like (<span>0</span>)
+      </button>
+    </div>
+
+    <!-- Five Guys -->
+    <div class="post">
+      <h2>🍔 Five Guys</h2>
+
+      <img
+        src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600"
+        alt="Cheeseburger">
+
+      <p>Big burgers, amazing!</p>
+      <p>⭐ 5/5</p>
+
+      <button onclick="likePost(this)">
+        ❤️ Like (<span>0</span>)
+      </button>
+    </div>
+
+    <!-- Pizza -->
+    <div class="post">
+      <h2>🍕 Pizza Paradise</h2>
+
+      <img
+        src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600"
+        alt="Pizza">
+
+      <p>Pizza makes everything better!</p>
+      <p>⭐ 5/5</p>
+
+      <button onclick="likePost(this)">
+        ❤️ Like (<span>0</span>)
+      </button>
+    </div>
+
+    <!-- Dessert -->
+    <div class="post">
+      <h2>🍓 Sweet Treats</h2>
+
+      <img
+        src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=600"
+        alt="Dessert">
+
+      <p>The perfect sweet treat!</p>
+      <p>⭐ 5/5</p>
+
+      <button onclick="likePost(this)">
+        ❤️ Like (<span>0</span>)
+      </button>
+    </div>
+
+    <!-- Shakshuka -->
+    <div class="post">
+      <h2>🍳 Shakshuka Kitchen</h2>
+
+      <img
+        src="https://images.unsplash.com/photo-1590412200988-a436970781fa?w=600"
+        alt="Shakshuka">
+
+      <p>Spicy, saucy and absolutely delicious! 😍</p>
+      <p>⭐ 5/5</p>
+
+      <button onclick="likePost(this)">
+        ❤️ Like (<span>0</span>)
+      </button>
+    </div>
+
+  </div>
+
+  <script src="script.js"></script>
+
+</body>
+</html>
+
