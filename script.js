@@ -16,6 +16,33 @@ function likePost(button) {
     }
 }
 
+// Get an embeddable YouTube video ID
+function getYouTubeId(url) {
+    try {
+        let link = new URL(url);
+        let host = link.hostname.replace(/^www\./, "");
+
+        if (host === "youtu.be") {
+            return link.pathname.split("/")[1];
+        }
+
+        if (host === "youtube.com" || host === "m.youtube.com") {
+            if (link.pathname === "/watch") {
+                return link.searchParams.get("v");
+            }
+
+            let parts = link.pathname.split("/");
+            if (["shorts", "embed"].includes(parts[1])) {
+                return parts[2];
+            }
+        }
+    } catch (error) {
+        return null;
+    }
+
+    return null;
+}
+
 function addPost() {
     let name = document.getElementById("name").value.trim();
     let image = document.getElementById("image").value.trim();
@@ -32,10 +59,16 @@ function addPost() {
     let heading = document.createElement("h2");
     heading.textContent = "🍴 " + name;
 
-    // Display a video or photo depending on the URL
     let media;
+    let youtubeId = getYouTubeId(image);
 
-    if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(image)) {
+    if (youtubeId) {
+        media = document.createElement("iframe");
+        media.src = "https://www.youtube.com/embed/" + encodeURIComponent(youtubeId);
+        media.title = "Food video";
+        media.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        media.allowFullscreen = true;
+    } else if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(image)) {
         media = document.createElement("video");
         media.src = image;
         media.controls = true;
@@ -67,3 +100,4 @@ function addPost() {
     document.getElementById("image").value = "";
     document.getElementById("caption").value = "";
 }
+
