@@ -1,4 +1,5 @@
 
+/* General page styling */
 body {
     font-family: Arial, sans-serif;
     background-color: #DDF5E3;
@@ -7,6 +8,7 @@ body {
     color: #333;
 }
 
+/* Header */
 h1 {
     background-color: #222;
     color: white;
@@ -18,8 +20,10 @@ h1 {
 .tagline {
     color: #777;
     font-size: 15px;
+    margin: 15px;
 }
 
+/* Add a post section */
 .add-post {
     background: white;
     padding: 20px;
@@ -40,6 +44,7 @@ input {
     font-size: 14px;
 }
 
+/* Buttons */
 button {
     background-color: #ff5277;
     color: white;
@@ -49,6 +54,7 @@ button {
     border-radius: 20px;
     cursor: pointer;
     font-size: 15px;
+    transition: 0.2s;
 }
 
 button:hover {
@@ -59,6 +65,7 @@ button:hover {
     background-color: #d92e58;
 }
 
+/* Food posts */
 .post {
     background: white;
     padding: 20px;
@@ -72,25 +79,38 @@ button:hover {
 
 .post h2 {
     font-size: 22px;
+    color: #333;
 }
 
+/* Photos and video files */
 .post img,
-.post video,
-.post iframe {
+.post video {
+    display: block;
     width: 100%;
-    max-width: 100%;
     height: 230px;
     object-fit: cover;
     border-radius: 10px;
     margin-top: 10px;
-    border: none;
 }
 
+/* Embedded YouTube videos */
+.post iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    height: auto;
+    border: none;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+
+/* Post captions */
 .post p {
     font-size: 15px;
     line-height: 1.5;
 }
 
+/* Mobile-friendly design */
 @media (max-width: 480px) {
     .add-post {
         width: 90%;
@@ -98,5 +118,9 @@ button:hover {
 
     .post {
         width: 92%;
+    }
+
+    h1 {
+        font-size: 26px;
     }
 }
