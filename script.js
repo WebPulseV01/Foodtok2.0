@@ -1,712 +1,884 @@
 
-/* GENERAL WEBSITE STYLING */
+/* FOODTOK - MAIN JAVASCRIPT */
 
-* {
-    box-sizing: border-box;
+
+/* SAVE AND LOAD WEBSITE DATA */
+
+function loadData(key, fallback) {
+    try {
+        const saved = localStorage.getItem(key);
+        return saved ? JSON.parse(saved) : fallback;
+    } catch (error) {
+        return fallback;
+    }
 }
 
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    color: white;
-    min-height: 100vh;
+function saveData() {
+    try {
+        localStorage.setItem("foodtokPosts", JSON.stringify(posts));
+        localStorage.setItem("foodtokProfile", JSON.stringify(profile));
+        localStorage.setItem("foodtokFollowing", JSON.stringify(following));
+        localStorage.setItem("foodtokNotifications", JSON.stringify(notifications));
+        localStorage.setItem("foodtokSettings", JSON.stringify(settings));
+    } catch (error) {
+        alert("Your browser could not save the latest changes.");
+    }
+}
 
-    background: linear-gradient(
-        -45deg,
-        #00152e,
-        #003b5c,
-        #001f45,
-        #004c64
+
+/* SAMPLE POSTS */
+
+const samplePosts = [
+    {
+        id: 1,
+        name: "Delicious Pizza",
+        caption: "Who doesn't love a cheesy pizza? 😋",
+        category: "Pizza",
+        media: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800",
+        creator: "PizzaLover",
+        likes: 24,
+        liked: false,
+        saved: false,
+        comments: [],
+        ingredients: "Pizza dough, tomato sauce, cheese",
+        instructions: "Add toppings and bake until ready.",
+        date: Date.now()
+    },
+    {
+        id: 2,
+        name: "Juicy Burger",
+        caption: "This burger looks amazing!",
+        category: "Burgers",
+        media: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800",
+        creator: "BurgerFan",
+        likes: 18,
+        liked: false,
+        saved: false,
+        comments: [],
+        ingredients: "Burger bun, patty, lettuce, tomato",
+        instructions: "Cook the patty and assemble your burger.",
+        date: Date.now() - 100
+    },
+    {
+        id: 3,
+        name: "Fresh Sushi",
+        caption: "Sushi lovers, this one's for you!",
+        category: "Sushi",
+        media: "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=800",
+        creator: "SushiStar",
+        likes: 31,
+        liked: false,
+        saved: false,
+        comments: [],
+        ingredients: "Rice, seaweed and your favourite fillings",
+        instructions: "Prepare the rice and carefully assemble.",
+        date: Date.now() - 200
+    },
+    {
+        id: 4,
+        name: "Fluffy Pancakes",
+        caption: "Perfect breakfast goals!",
+        category: "Other",
+        media: "https://images.unsplash.com/photo-1528207776546-365bb710ee93?w=800",
+        creator: "BreakfastClub",
+        likes: 15,
+        liked: false,
+        saved: false,
+        comments: [],
+        ingredients: "Flour, eggs, milk",
+        instructions: "Mix ingredients and cook in a pan.",
+        date: Date.now() - 300
+    },
+    {
+        id: 5,
+        name: "Sweet Donuts",
+        caption: "A little sweetness never hurts!",
+        category: "Desserts",
+        media: "https://images.unsplash.com/photo-1551024506-0bccd828d307?w=800",
+        creator: "SweetTreats",
+        likes: 27,
+        liked: false,
+        saved: false,
+        comments: [],
+        ingredients: "Flour, sugar, milk",
+        instructions: "Prepare the dough and decorate.",
+        date: Date.now() - 400
+    },
+    {
+        id: 6,
+        name: "Creamy Pasta",
+        caption: "Pasta is always a good idea!",
+        category: "Pasta",
+        media: "https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=800",
+        creator: "PastaPal",
+        likes: 19,
+        liked: false,
+        saved: false,
+        comments: [],
+        ingredients: "Pasta, sauce, cheese",
+        instructions: "Cook pasta and mix with sauce.",
+        date: Date.now() - 500
+    }
+];
+
+
+let posts = loadData("foodtokPosts", samplePosts);
+
+let profile = loadData("foodtokProfile", {
+    name: "FoodTok User",
+    bio: "Welcome to my food corner!",
+    avatar: "👤"
+});
+
+let following = loadData("foodtokFollowing", []);
+
+let notifications = loadData("foodtokNotifications", []);
+
+let settings = loadData("foodtokSettings", {
+    theme: "dark",
+    notificationsEnabled: true
+});
+
+let currentCommentPost = null;
+
+
+/* DAILY CHALLENGE */
+
+const challenges = [
+    "Share your favourite breakfast! 🥞",
+    "Show us a colourful meal! 🌈",
+    "Share a delicious dessert! 🍰",
+    "Show us your favourite homemade food! 🍝",
+    "Share a food you've never tried before! 🍜",
+    "Show us your favourite snack! 🍓",
+    "Share a creative food idea! 🍕"
+];
+
+function updateChallenge() {
+    const day = Math.floor(Date.now() / 86400000);
+    document.getElementById("dailyChallenge").textContent =
+        challenges[day % challenges.length];
+}
+
+
+/* PAGE NAVIGATION */
+
+function showPage(page, button) {
+
+    document.querySelectorAll(".page").forEach(section => {
+        section.classList.add("hidden");
+    });
+
+    const pageElement = document.getElementById(page + "Page");
+
+    if (pageElement) {
+        pageElement.classList.remove("hidden");
+    }
+
+    document.querySelectorAll(".nav-button").forEach(item => {
+        item.classList.remove("active");
+    });
+
+    if (button) {
+        button.classList.add("active");
+    }
+
+    if (page === "home") {
+        renderPosts();
+    }
+
+    if (page === "trending") {
+        renderTrending();
+    }
+
+    if (page === "saved") {
+        renderSaved();
+    }
+
+    if (page === "leaderboard") {
+        renderLeaderboard();
+    }
+
+    if (page === "notifications") {
+        renderNotifications();
+    }
+
+    if (page === "profile") {
+        renderProfile();
+    }
+
+    if (page === "settings") {
+        loadSettings();
+    }
+}
+
+
+/* FIND A POST */
+
+function findPost(id) {
+    return posts.find(post => post.id === Number(id));
+}
+
+
+/* CREATE POST HTML */
+
+function createPostHTML(post) {
+
+    const mediaURL = escapeHTML(post.media);
+
+    let media = "";
+
+    const youtube = getYouTubeId(post.media);
+
+    if (youtube) {
+        media = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtube)}" title="Food video" allowfullscreen></iframe>`;
+    } else if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(post.media)) {
+        media = `<video src="${mediaURL}" controls playsinline></video>`;
+    } else {
+        media = `<img src="${mediaURL}" alt="${escapeHTML(post.name)}" loading="lazy">`;
+    }
+
+    const recipe = post.ingredients || post.instructions
+        ? `<details class="recipe">
+            <summary>📖 View Recipe</summary>
+            <h3>Ingredients</h3>
+            <p>${escapeHTML(post.ingredients || "Not provided")}</p>
+            <h3>Instructions</h3>
+            <p>${escapeHTML(post.instructions || "Not provided")}</p>
+           </details>`
+        : "";
+
+    return `
+        <article class="post">
+
+            <div class="creator">
+                👤 ${escapeHTML(post.creator)}
+            </div>
+
+            <h2>🍴 ${escapeHTML(post.name)}</h2>
+
+            ${media}
+
+            <p>${escapeHTML(post.caption)}</p>
+
+            <p class="creator">Category: ${escapeHTML(post.category)}</p>
+
+            ${recipe}
+
+            <div class="post-actions">
+
+                <button class="${post.liked ? "liked" : ""}"
+                    onclick="toggleLike(${post.id})">
+                    ❤️ ${post.liked ? "Liked" : "Like"} (${post.likes})
+                </button>
+
+                <button class="${post.saved ? "saved" : ""}"
+                    onclick="toggleSave(${post.id})">
+                    🔖 ${post.saved ? "Saved" : "Save"}
+                </button>
+
+                <button onclick="openComments(${post.id})">
+                    💬 Comments (${post.comments.length})
+                </button>
+
+                <button onclick="followCreator('${escapeHTML(post.creator)}')">
+                    ${following.includes(post.creator) ? "✓ Following" : "➕ Follow"}
+                </button>
+
+            </div>
+
+            <p class="creator">
+                ❤️ ${post.likes} likes · 💬 ${post.comments.length} comments
+            </p>
+
+        </article>
+    `;
+}
+
+
+/* BASIC TEXT SAFETY */
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+
+/* RENDER HOME FEED */
+
+function renderPosts() {
+
+    const search = document.getElementById("searchInput").value.toLowerCase();
+
+    const category = document.getElementById("categoryFilter").value;
+
+    let filtered = posts.filter(post => {
+
+        const matchesSearch =
+            post.name.toLowerCase().includes(search) ||
+            post.caption.toLowerCase().includes(search) ||
+            post.creator.toLowerCase().includes(search);
+
+        const matchesCategory =
+            category === "All" || post.category === category;
+
+        return matchesSearch && matchesCategory;
+    });
+
+    document.getElementById("feed").innerHTML =
+        filtered.length
+            ? filtered.map(createPostHTML).join("")
+            : "<p>No posts found. Try another search!</p>";
+
+    renderFeatured();
+}
+
+
+/* TRENDING */
+
+function renderTrending() {
+
+    const sorted = [...posts].sort((a, b) => b.likes - a.likes);
+
+    document.getElementById("trendingFeed").innerHTML =
+        sorted.map(createPostHTML).join("");
+}
+
+
+/* SAVED POSTS */
+
+function renderSaved() {
+
+    const savedPosts = posts.filter(post => post.saved);
+
+    document.getElementById("savedFeed").innerHTML =
+        savedPosts.length
+            ? savedPosts.map(createPostHTML).join("")
+            : "<p>You haven't saved any posts yet.</p>";
+}
+
+
+/* FEATURED POST */
+
+function renderFeatured() {
+
+    const featured = [...posts].sort((a, b) => b.likes - a.likes)[0];
+
+    document.getElementById("featuredPost").innerHTML =
+        featured ? createPostHTML(featured) : "No posts yet!";
+}
+
+
+/* LIKE AND UNLIKE */
+
+function toggleLike(id) {
+
+    const post = findPost(id);
+
+    if (!post) return;
+
+    post.liked = !post.liked;
+
+    post.likes += post.liked ? 1 : -1;
+
+    if (post.liked && post.creator !== profile.name) {
+        addNotification("You liked " + post.creator + "'s post.");
+    }
+
+    saveData();
+    refreshCurrentPage();
+}
+
+
+/* SAVE AND UNSAVE */
+
+function toggleSave(id) {
+
+    const post = findPost(id);
+
+    if (!post) return;
+
+    post.saved = !post.saved;
+
+    saveData();
+    refreshCurrentPage();
+}
+
+
+/* COMMENTS */
+
+function openComments(id) {
+
+    currentCommentPost = id;
+
+    const post = findPost(id);
+
+    if (!post) return;
+
+    document.getElementById("commentsContent").innerHTML =
+        post.comments.length
+            ? post.comments.map(comment =>
+                `<div class="notification-item">
+                    <strong>${escapeHTML(comment.author)}</strong>
+                    <p>${escapeHTML(comment.text)}</p>
+                </div>`
+            ).join("")
+            : "<p>No comments yet. Start the conversation!</p>";
+
+    document.getElementById("commentsOverlay").classList.add("active");
+}
+
+
+function closeComments() {
+    document.getElementById("commentsOverlay").classList.remove("active");
+}
+
+
+function commentsOverlayClick(event) {
+    if (event.target.id === "commentsOverlay") {
+        closeComments();
+    }
+}
+
+
+function addComment(event) {
+
+    event.preventDefault();
+
+    const post = findPost(currentCommentPost);
+
+    if (!post) return;
+
+    const input = document.getElementById("commentInput");
+
+    const text = input.value.trim();
+
+    if (!text) return;
+
+    post.comments.push({
+        author: profile.name,
+        text: text
+    });
+
+    if (post.creator !== profile.name) {
+        addNotification(profile.name + " commented on your post.");
+    }
+
+    input.value = "";
+
+    saveData();
+
+    openComments(currentCommentPost);
+
+    refreshCurrentPage();
+}
+
+
+/* FOLLOW CREATORS */
+
+function followCreator(name) {
+
+    if (name === profile.name) {
+        alert("That's your own profile!");
+        return;
+    }
+
+    if (following.includes(name)) {
+
+        following = following.filter(user => user !== name);
+
+    } else {
+
+        following.push(name);
+
+        addNotification("You followed " + name + ".");
+
+    }
+
+    saveData();
+    refreshCurrentPage();
+}
+
+
+/* LEADERBOARD */
+
+function renderLeaderboard() {
+
+    const creators = {};
+
+    posts.forEach(post => {
+
+        if (!creators[post.creator]) {
+            creators[post.creator] = 0;
+        }
+
+        creators[post.creator] += post.likes;
+
+    });
+
+    const sorted = Object.entries(creators)
+        .sort((a, b) => b[1] - a[1]);
+
+    document.getElementById("leaderboard").innerHTML =
+        sorted.map((creator, index) => `
+            <div class="leaderboard-item">
+                <strong>${index + 1}. ${escapeHTML(creator[0])}</strong>
+                <span>❤️ ${creator[1]} likes</span>
+            </div>
+        `).join("");
+}
+
+
+/* PROFILE */
+
+function renderProfile() {
+
+    const ownPosts = posts.filter(post => post.creator === profile.name);
+
+    const totalLikes = ownPosts.reduce(
+        (total, post) => total + post.likes, 0
     );
 
-    background-size: 400% 400%;
-    animation: backgroundMove 12s ease infinite;
+    document.getElementById("profileAvatar").textContent = profile.avatar;
+    document.getElementById("profileName").textContent = profile.name;
+    document.getElementById("profileBio").textContent = profile.bio;
+
+    document.getElementById("postCount").textContent = ownPosts.length;
+    document.getElementById("likeCount").textContent = totalLikes;
+    document.getElementById("followingCount").textContent = following.length;
+
+    document.getElementById("followerCount").textContent =
+        posts.filter(post => following.includes(post.creator)).length;
+
+    document.getElementById("myPosts").innerHTML =
+        ownPosts.length
+            ? ownPosts.map(createPostHTML).join("")
+            : "<p>You haven't shared a post yet!</p>";
 }
 
 
-/* ANIMATED BACKGROUND */
+/* PROFILE EDITING */
 
-@keyframes backgroundMove {
+function saveProfile() {
 
-    0% {
-        background-position: 0% 50%;
+    profile.name =
+        document.getElementById("editName").value.trim() || "FoodTok User";
+
+    profile.bio =
+        document.getElementById("editBio").value.trim() || "Welcome to my food corner!";
+
+    profile.avatar =
+        document.getElementById("editAvatar").value;
+
+    saveData();
+
+    renderProfile();
+
+    alert("Your profile has been updated!");
+
+}
+
+
+/* NOTIFICATIONS */
+
+function addNotification(message) {
+
+    if (!settings.notificationsEnabled) return;
+
+    notifications.unshift({
+        message: message,
+        date: new Date().toLocaleString(),
+        read: false
+    });
+
+    notifications = notifications.slice(0, 50);
+
+    saveData();
+
+    updateNotificationBadge();
+}
+
+
+function renderNotifications() {
+
+    document.getElementById("notificationsList").innerHTML =
+        notifications.length
+            ? notifications.map(note => `
+                <div class="notification-item">
+                    ${note.read ? "📩" : "🔔"}
+                    ${escapeHTML(note.message)}
+                    <p class="creator">${escapeHTML(note.date)}</p>
+                </div>
+            `).join("")
+            : "<p>No notifications yet.</p>";
+}
+
+
+function clearNotifications() {
+
+    notifications.forEach(note => {
+        note.read = true;
+    });
+
+    saveData();
+
+    renderNotifications();
+    updateNotificationBadge();
+}
+
+
+function updateNotificationBadge() {
+
+    const unread = notifications.filter(note => !note.read).length;
+
+    document.getElementById("notificationBadge").textContent =
+        unread ? "(" + unread + ")" : "";
+
+}
+
+
+/* SETTINGS */
+
+function loadSettings() {
+
+    document.getElementById("editName").value = profile.name;
+    document.getElementById("editBio").value = profile.bio;
+    document.getElementById("editAvatar").value = profile.avatar;
+
+    document.getElementById("themeSelect").value = settings.theme;
+
+    document.getElementById("notificationsEnabled").checked =
+        settings.notificationsEnabled;
+
+}
+
+
+function changeTheme() {
+
+    const theme = document.getElementById("themeSelect").value;
+
+    document.body.classList.remove("light-theme", "purple-theme");
+
+    if (theme === "light") {
+        document.body.classList.add("light-theme");
     }
 
-    50% {
-        background-position: 100% 50%;
-    }
-
-    100% {
-        background-position: 0% 50%;
-    }
-
-}
-
-
-/* DESKTOP SIDEBAR */
-
-.sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-
-    width: 235px;
-    height: 100vh;
-
-    background: rgba(0, 10, 25, 0.96);
-
-    border-right: 2px solid #00e5ff;
-    box-shadow: 0 0 20px #00cfff44;
-
-    padding: 30px 18px;
-
-    display: flex;
-    flex-direction: column;
-
-    z-index: 500;
-}
-
-
-/* SIDEBAR LOGO */
-
-.sidebar-logo {
-    color: #00e5ff;
-
-    font-size: 27px;
-    font-weight: bold;
-
-    text-align: center;
-
-    margin-bottom: 45px;
-
-    text-shadow: 0 0 12px #00cfff;
-}
-
-
-/* NAVIGATION */
-
-.navigation {
-    display: flex;
-    flex-direction: column;
-
-    gap: 14px;
-}
-
-.navigation button {
-    display: flex;
-    align-items: center;
-
-    gap: 15px;
-
-    width: 100%;
-
-    padding: 15px;
-
-    border-radius: 10px;
-
-    font-size: 16px;
-
-    cursor: pointer;
-
-    transition: 0.25s;
-}
-
-
-/* NORMAL NAV BUTTONS */
-
-.nav-button {
-    background: transparent;
-
-    border: 1px solid transparent;
-
-    color: white;
-}
-
-.nav-button:hover,
-.nav-button.active {
-    background: #087fa5;
-
-    border-color: #00e5ff;
-
-    box-shadow: 0 0 12px #00cfff55;
-}
-
-
-/* CREATE BUTTON */
-
-.navigation .add-button {
-    background: #00d5e8;
-
-    color: #00131e;
-
-    border: none;
-
-    font-weight: bold;
-}
-
-.navigation .add-button:hover {
-    background: #6af5ff;
-
-    box-shadow: 0 0 18px #00e5ff;
-}
-
-
-/* NAV ICONS */
-
-.nav-icon {
-    font-size: 21px;
-}
-
-.nav-label {
-    font-weight: bold;
-}
-
-
-/* SIDEBAR FOOTER */
-
-.sidebar-footer {
-    margin-top: auto;
-
-    color: #7ef5ff;
-
-    text-align: center;
-
-    font-size: 12px;
-}
-
-
-/* MAIN WEBSITE CONTENT */
-
-main {
-    margin-left: 235px;
-
-    max-width: 1300px;
-
-    padding: 30px;
-}
-
-
-/* PAGE HEADINGS */
-
-h1 {
-    color: #00e5ff;
-
-    text-shadow: 0 0 12px #00cfff;
-
-    margin-top: 0;
-}
-
-.page-description {
-    color: #c4f8ff;
-
-    margin-bottom: 25px;
-}
-
-
-/* PAGE VISIBILITY */
-
-.hidden {
-    display: none !important;
-}
-
-
-/* FOOD FEED */
-
-#feed {
-    display: grid;
-
-    grid-template-columns:
-        repeat(auto-fit, minmax(260px, 1fr));
-
-    gap: 22px;
-}
-
-
-/* FOOD POSTS */
-
-.post {
-    background: rgba(0, 15, 35, 0.88);
-
-    border: 1px solid #00cfff;
-
-    border-radius: 15px;
-
-    padding: 15px;
-
-    box-shadow: 0 0 15px #00cfff33;
-
-    transition: transform 0.25s, box-shadow 0.25s;
-
-    overflow: hidden;
-}
-
-.post:hover {
-    transform: translateY(-5px);
-
-    box-shadow: 0 0 22px #00cfff88;
-}
-
-.post h2 {
-    color: #7ef5ff;
-
-    font-size: 20px;
-}
-
-.post p {
-    line-height: 1.5;
-
-    color: #e2faff;
-}
-
-
-/* POST IMAGES */
-
-.post img {
-    width: 100%;
-
-    height: 220px;
-
-    object-fit: cover;
-
-    border-radius: 10px;
-
-    display: block;
-}
-
-
-/* POST VIDEOS */
-
-.post iframe,
-.post video {
-    width: 100%;
-
-    height: 220px;
-
-    border: none;
-
-    border-radius: 10px;
-
-    display: block;
-}
-
-
-/* YOUTUBE SHORTS */
-
-.post iframe.short-video {
-    height: 420px;
-
-    max-width: 100%;
-
-    background: black;
-}
-
-
-/* LIKE BUTTON */
-
-.like-button {
-    background: #073e59;
-
-    color: white;
-
-    border: 1px solid #00d5ff;
-
-    border-radius: 8px;
-
-    padding: 10px 15px;
-
-    font-size: 14px;
-
-    cursor: pointer;
-
-    transition: 0.2s;
-}
-
-.like-button:hover {
-    background: #087fa5;
-}
-
-.like-button.liked {
-    background: #00c8d8;
-
-    color: #00131e;
-
-    font-weight: bold;
-}
-
-
-/* PROFILE CARD */
-
-.profile-card {
-    max-width: 550px;
-
-    margin: 50px auto;
-
-    padding: 35px 20px;
-
-    text-align: center;
-
-    background: rgba(0, 15, 35, 0.9);
-
-    border: 2px solid #00d5ff;
-
-    border-radius: 18px;
-
-    box-shadow: 0 0 25px #00cfff55;
-}
-
-.profile-icon {
-    font-size: 65px;
-
-    margin-bottom: 15px;
-}
-
-.profile-card h2 {
-    color: #00e5ff;
-}
-
-.profile-stats {
-    display: flex;
-
-    justify-content: center;
-
-    gap: 55px;
-
-    margin: 30px 0;
-}
-
-.profile-stats h3 {
-    color: #00e5ff;
-
-    font-size: 30px;
-
-    margin-bottom: 5px;
-}
-
-.profile-stats p {
-    color: #c4f8ff;
-}
-
-
-/* PROFILE CREATE BUTTON */
-
-.profile-add {
-    padding: 12px 20px;
-
-    border-radius: 9px;
-
-    border: none;
-
-    cursor: pointer;
-
-    font-weight: bold;
-}
-
-
-/* ADD BUTTON GENERAL */
-
-.add-button {
-    background: #00d5e8;
-
-    color: #00131e;
-
-    border: none;
-
-    border-radius: 9px;
-
-    padding: 12px 18px;
-
-    font-weight: bold;
-
-    cursor: pointer;
-
-    transition: 0.2s;
-}
-
-.add-button:hover {
-    background: #6af5ff;
-
-    box-shadow: 0 0 15px #00e5ff;
-}
-
-
-/* POPUP BACKGROUND */
-
-.popup-overlay {
-    position: fixed;
-
-    inset: 0;
-
-    background: rgba(0, 0, 0, 0.8);
-
-    display: none;
-
-    justify-content: center;
-
-    align-items: center;
-
-    padding: 15px;
-
-    z-index: 1000;
-}
-
-.popup-overlay.active {
-    display: flex;
-}
-
-
-/* POPUP BOX */
-
-.popup-box {
-    position: relative;
-
-    background: #001b35;
-
-    border: 2px solid #00e5ff;
-
-    box-shadow: 0 0 25px #00cfff77;
-
-    border-radius: 15px;
-
-    padding: 30px;
-
-    width: 100%;
-
-    max-width: 430px;
-
-    max-height: 90vh;
-
-    overflow-y: auto;
-}
-
-.popup-box h2 {
-    color: #00e5ff;
-
-    margin-top: 5px;
-}
-
-.popup-box p {
-    color: #c4f8ff;
-}
-
-
-/* CLOSE BUTTON */
-
-.close-button {
-    position: absolute;
-
-    top: 10px;
-
-    right: 15px;
-
-    background: transparent;
-
-    color: white;
-
-    border: none;
-
-    font-size: 30px;
-
-    cursor: pointer;
-}
-
-
-/* POPUP LABELS */
-
-.popup-box label {
-    display: block;
-
-    margin-top: 18px;
-
-    margin-bottom: 7px;
-
-    color: #7ef5ff;
-
-    font-weight: bold;
-}
-
-
-/* POPUP INPUTS */
-
-.popup-box input,
-.popup-box textarea {
-    width: 100%;
-
-    padding: 12px;
-
-    background: #002b4a;
-
-    color: white;
-
-    border: 1px solid #00cfff;
-
-    border-radius: 7px;
-
-    font-family: Arial, sans-serif;
-
-    font-size: 14px;
-}
-
-.popup-box textarea {
-    min-height: 90px;
-
-    resize: vertical;
-}
-
-.popup-box input:focus,
-.popup-box textarea:focus {
-    outline: 2px solid #00e5ff;
-}
-
-
-/* SHARE BUTTON */
-
-.share-button {
-    width: 100%;
-
-    margin-top: 22px;
-
-    padding: 13px;
-
-    background: #00d5e8;
-
-    color: #00131e;
-
-    border: none;
-
-    border-radius: 8px;
-
-    font-size: 15px;
-
-    font-weight: bold;
-
-    cursor: pointer;
-}
-
-.share-button:hover {
-    background: #6af5ff;
-}
-
-
-/* CANCEL BUTTON */
-
-.cancel-button {
-    width: 100%;
-
-    margin-top: 10px;
-
-    padding: 12px;
-
-    background: #17344b;
-
-    color: white;
-
-    border: 1px solid #55758b;
-
-    border-radius: 8px;
-
-    cursor: pointer;
-}
-
-.cancel-button:hover {
-    background: #294d68;
-}
-
-
-/* MOBILE BOTTOM NAVIGATION */
-
-@media (max-width: 650px) {
-
-    .sidebar {
-        top: auto;
-
-        bottom: 0;
-
-        left: 0;
-
-        width: 100%;
-
-        height: auto;
-
-        padding: 8px 5px;
-
-        border-right: none;
-
-        border-top: 2px solid #00e5ff;
-
-        box-shadow: 0 -5px 20px #00cfff44;
-
-        background: rgba(0, 10, 25, 0.98);
-    }
-
-    .sidebar-logo,
-    .sidebar-footer {
-        display: none;
-    }
-
-    .navigation {
-        display: flex;
-
-        flex-direction: row;
-
-        justify-content: space-around;
-
-        align-items: center;
-
-        gap: 3px;
-
-        width: 100%;
-    }
-
-    .navigation button {
-        flex: 1;
-
-        width: auto;
-
-        min-width: 0;
-
-        padding: 9px 3px;
-
-        flex-direction: column;
-
-        justify-content: center;
-
-        align-items: center;
-
-        gap: 4px;
-
-        font-size: 11px;
-
-        border-radius: 9px;
-    }
-
-    .nav-icon {
-        font-size: 21px;
-    }
-
-    .nav-label {
-        font-size: 11px;
-    }
-
-    main {
-        margin-left: 0;
-
-        padding: 20px 12px 100px;
-    }
-
-    #feed {
-        grid-template-columns: 1fr;
-    }
-
-    .post iframe.short-video {
-        height: 380px;
-    }
-
-    .profile-card {
-        margin: 20px auto;
-    }
-
-    .popup-box {
-        padding: 25px 20px;
+    if (theme === "purple") {
+        document.body.classList.add("purple-theme");
     }
 
 }
+
+
+function saveSettings() {
+
+    settings.theme = document.getElementById("themeSelect").value;
+
+    settings.notificationsEnabled =
+        document.getElementById("notificationsEnabled").checked;
+
+    changeTheme();
+
+    saveData();
+
+    alert("Settings saved!");
+
+}
+
+
+/* ADD NEW POSTS */
+
+function openPopup() {
+    document.getElementById("popupOverlay").classList.add("active");
+    document.getElementById("foodName").focus();
+}
+
+
+function closePopup() {
+    document.getElementById("popupOverlay").classList.remove("active");
+}
+
+
+function overlayClick(event) {
+    if (event.target.id === "popupOverlay") {
+        closePopup();
+    }
+}
+
+
+function getYouTubeId(url) {
+
+    try {
+
+        const link = new URL(url);
+        const host = link.hostname.replace(/^www\./, "");
+        const parts = link.pathname.split("/");
+
+        if (host === "youtu.be") {
+            return parts[1] || null;
+        }
+
+        if (
+            host === "youtube.com" ||
+            host === "m.youtube.com" ||
+            host === "youtube-nocookie.com"
+        ) {
+
+            if (link.pathname === "/watch") {
+                return link.searchParams.get("v");
+            }
+
+            if (["shorts", "embed", "live"].includes(parts[1])) {
+                return parts[2] || null;
+            }
+        }
+
+    } catch (error) {
+        return null;
+    }
+
+    return null;
+}
+
+
+function addPost(event) {
+
+    event.preventDefault();
+
+    const name = document.getElementById("foodName").value.trim();
+    const media = document.getElementById("imageURL").value.trim();
+    const caption = document.getElementById("caption").value.trim();
+
+    const category = document.getElementById("postCategory").value;
+
+    const ingredients = document.getElementById("ingredients").value.trim();
+
+    const instructions = document.getElementById("instructions").value.trim();
+
+    let url;
+
+    try {
+
+        url = new URL(media);
+
+        if (!["http:", "https:"].includes(url.protocol)) {
+            throw new Error("Invalid URL");
+        }
+
+    } catch (error) {
+
+        alert("Please enter a valid image or video URL.");
+        return;
+
+    }
+
+    if (!name || !caption) {
+        alert("Please complete the required boxes.");
+        return;
+    }
+
+    const youtubeId = getYouTubeId(url.href);
+
+    const isVideo =
+        youtubeId || /\.(mp4|webm|ogg)(\?.*)?$/i.test(url.href);
+
+    const isImage =
+        /\.(jpg|jpeg|png|gif|webp)(\?.*)?$/i.test(url.href);
+
+    if (!isVideo && !isImage) {
+        alert("Please use an image URL, direct video URL or YouTube link.");
+        return;
+    }
+
+    const post = {
+        id: Date.now(),
+        name: name,
+        caption: caption,
+        category: category,
+        media: url.href,
+        creator: profile.name,
+        likes: 0,
+        liked: false,
+        saved: false,
+        comments: [],
+        ingredients: ingredients,
+        instructions: instructions,
+        date: Date.now()
+    };
+
+    posts.unshift(post);
+
+    saveData();
+
+    document.getElementById("postForm").reset();
+
+    closePopup();
+
+    const homeButton = document.querySelectorAll(".nav-button")[0];
+
+    showPage("home", homeButton);
+
+    alert("Your food post has been shared!");
+
+}
+
+
+/* REFRESH CURRENT PAGE */
+
+function refreshCurrentPage() {
+
+    const visiblePage = [...document.querySelectorAll(".page")]
+        .find(page => !page.classList.contains("hidden"));
+
+    if (!visiblePage) return;
+
+    const pageName = visiblePage.id.replace("Page", "");
+
+    if (pageName === "home") renderPosts();
+    if (pageName === "trending") renderTrending();
+    if (pageName === "saved") renderSaved();
+    if (pageName === "leaderboard") renderLeaderboard();
+    if (pageName === "profile") renderProfile();
+
+}
+
+
+/* ESCAPE KEY CLOSES POPUPS */
+
+document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape") {
+        closePopup();
+        closeComments();
+    }
+
+});
+
+
+/* START WEBSITE */
+
+function startFoodTok() {
+
+    updateChallenge();
+
+    renderPosts();
+
+    renderFeatured();
+
+    updateNotificationBadge();
+
+    loadSettings();
+
+    changeTheme();
+
+    renderProfile();
+
+}
+
+startFoodTok();
+
