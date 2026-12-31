@@ -1,4 +1,4 @@
-```javascript
+
 document.addEventListener("DOMContentLoaded", function () {
 
     let savedIds = JSON.parse(localStorage.getItem("foodtokSaved") || "[]");
