@@ -4,12 +4,12 @@
 
 body {
     margin: 0;
-    min-height: 100vh;
     font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #071426, #102b4e, #063c49);
+    background-size: 300% 300%;
+    animation: backgroundMove 12s ease infinite;
     color: white;
-    background: linear-gradient(-45deg, #071426, #102b4e, #073b4c, #10152f);
-    background-size: 400% 400%;
-    animation: backgroundMove 14s ease infinite;
+    min-height: 100vh;
 }
 
 @keyframes backgroundMove {
@@ -18,313 +18,277 @@ body {
     100% { background-position: 0% 50%; }
 }
 
-.top-header {
+header {
     text-align: center;
-    padding: 28px 15px 18px;
+    padding: 25px 15px;
+    background: rgba(0, 10, 25, 0.75);
+    border-bottom: 2px solid #00e5ff;
+    box-shadow: 0 0 20px #00cfff55;
 }
 
-.top-header h1 {
-    margin: 0;
+header h1 {
+    color: #00e5ff;
     font-size: 42px;
-    color: #42e8ff;
-    text-shadow: 0 0 18px #00cfff;
+    margin: 0;
+    text-shadow: 0 0 15px #00cfff;
 }
 
-.top-header p {
-    margin: 8px 0 0;
-    color: #b8dce9;
+header p {
+    color: #b9f6ff;
+    margin: 8px 0 20px;
 }
 
-.navbar {
+nav {
     display: flex;
     justify-content: center;
     align-items: center;
+    gap: 10px;
     flex-wrap: wrap;
-    gap: 12px;
-    padding: 14px;
-    background: rgba(3, 12, 29, 0.8);
-    border-top: 1px solid #1b7894;
-    border-bottom: 1px solid #1b7894;
-    position: sticky;
-    top: 0;
-    z-index: 5;
 }
 
-.nav-btn,
-.create-btn {
-    border: 1px solid #248ca8;
-    border-radius: 12px;
-    padding: 11px 18px;
-    color: white;
-    background: #102b4e;
+button {
     cursor: pointer;
-    font-size: 15px;
     font-weight: bold;
     transition: 0.2s;
 }
 
-.nav-btn:hover,
-.nav-btn.active {
-    background: #087e9d;
-    box-shadow: 0 0 13px #00cfff;
+button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.15);
 }
 
-.create-btn {
-    background: #00a9b7;
-    color: #041b2a;
-    border-color: #4cf5ff;
+.nav-button,
+.add-button {
+    border: 1px solid #00e5ff;
+    background: #102b4e;
+    color: white;
+    padding: 11px 17px;
+    border-radius: 9px;
+    font-size: 15px;
 }
 
-.create-btn:hover {
-    background: #4cf5ff;
-    box-shadow: 0 0 15px #00eaff;
+.nav-button.active {
+    background: #00a9c7;
+    color: #00131e;
+}
+
+.add-button {
+    background: #00d5e8;
+    color: #00131e;
 }
 
 main {
-    width: min(1100px, 94%);
-    margin: 25px auto 60px;
+    max-width: 1100px;
+    margin: auto;
+    padding: 25px 18px;
 }
 
-.page {
-    display: none;
-}
-
-.active-page {
-    display: block;
-}
-
-.page-title {
-    text-align: center;
-    color: #62edff;
-    margin: 24px 0;
-    text-shadow: 0 0 10px #008eae;
+.page h2 {
+    color: #7ef5ff;
 }
 
 .page-description {
-    text-align: center;
-    color: #c2dce8;
-    margin-top: -12px;
-    margin-bottom: 25px;
+    color: #c5e9f0;
 }
 
-.feed {
+.hidden {
+    display: none !important;
+}
+
+/* FOOD POSTS */
+
+#feed {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
+    gap: 22px;
+    margin-top: 25px;
 }
 
 .post {
-    background: #f8fbff;
-    color: #142235;
-    border: 2px solid #36d9f2;
-    border-radius: 18px;
-    padding: 17px;
-    box-shadow: 0 0 15px rgba(0, 217, 255, 0.25);
+    background: white;
+    color: #142333;
+    border-radius: 15px;
+    padding: 16px;
+    box-shadow: 0 0 16px #00e5ff55;
+    border: 2px solid #00d5e8;
     overflow: hidden;
 }
 
 .post h2 {
-    margin-top: 0;
-    color: #075b79;
+    color: #087d99;
+    margin-top: 5px;
 }
 
-.post img,
-.post video,
-.post iframe {
-    display: block;
+.post img {
     width: 100%;
-    aspect-ratio: 16 / 10;
+    height: 230px;
     object-fit: cover;
-    border: 0;
-    border-radius: 12px;
-    background: #dce9f0;
+    border-radius: 10px;
 }
 
 .post p {
     line-height: 1.5;
 }
 
-.rating {
-    color: #527184;
-    font-size: 14px;
-}
-
-.like-btn {
-    border: none;
-    border-radius: 10px;
-    padding: 10px 16px;
+.like-button {
+    background: #087fa5;
     color: white;
-    background: #087e9d;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
     font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
 }
 
-.like-btn:hover {
-    background: #00a9b7;
+.like-button.liked {
+    background: #e04469;
 }
 
-.like-btn.liked {
-    background: #d82e68;
-}
+/* PROFILE */
 
 .profile-card {
     max-width: 500px;
-    margin: 30px auto;
-    padding: 30px 20px;
+    margin: 35px auto;
+    padding: 30px;
     text-align: center;
-    color: #142235;
-    background: #f8fbff;
-    border: 2px solid #36d9f2;
-    border-radius: 20px;
-    box-shadow: 0 0 20px rgba(0, 217, 255, 0.3);
+    background: white;
+    color: #142333;
+    border-radius: 18px;
+    box-shadow: 0 0 20px #00e5ff66;
 }
 
-.profile-avatar {
-    display: grid;
-    place-items: center;
-    width: 95px;
-    height: 95px;
-    margin: 0 auto 15px;
-    border-radius: 50%;
-    background: #d9f8ff;
-    font-size: 48px;
+.profile-icon {
+    font-size: 65px;
 }
 
 .profile-card h2 {
-    color: #075b79;
-}
-
-.profile-subtitle {
-    color: #587083;
+    color: #087d99;
 }
 
 .profile-stats {
     display: flex;
-    justify-content: center;
-    gap: 55px;
-    margin-top: 25px;
+    justify-content: space-around;
+    margin: 25px 0;
+    border-top: 1px solid #ddd;
+    border-bottom: 1px solid #ddd;
 }
 
-.profile-stats div {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
+.profile-stats h3 {
+    font-size: 28px;
+    color: #087d99;
+    margin-bottom: 5px;
 }
 
-.profile-stats strong {
-    color: #087e9d;
-    font-size: 27px;
-}
-
-.profile-stats span {
-    color: #526b7c;
-}
-
-/* Create-post popup */
+/* POP-UP */
 
 .popup-overlay {
     display: none;
     position: fixed;
     inset: 0;
-    z-index: 10;
+    background: rgba(0, 0, 0, 0.75);
     justify-content: center;
     align-items: center;
-    padding: 18px;
-    background: rgba(0, 5, 17, 0.82);
+    padding: 15px;
+    z-index: 1000;
 }
 
 .popup-overlay.active {
     display: flex;
 }
 
-.popup {
+.popup-box {
     position: relative;
-    width: min(460px, 100%);
-    max-height: 90vh;
-    overflow-y: auto;
+    background: white;
+    color: #142333;
+    width: 100%;
+    max-width: 420px;
     padding: 28px;
-    color: #142235;
-    background: #f8fbff;
-    border: 2px solid #36d9f2;
-    border-radius: 18px;
-    box-shadow: 0 0 25px #00cfff;
+    border-radius: 16px;
+    box-shadow: 0 0 25px #00e5ff;
+    animation: popupAppear 0.2s ease-out;
 }
 
-.popup h2 {
-    margin-top: 0;
-    color: #075b79;
-    text-align: center;
+@keyframes popupAppear {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
 }
 
-.close-btn {
+.popup-box h2 {
+    color: #087d99;
+    margin-top: 5px;
+}
+
+.popup-box label {
+    display: block;
+    font-weight: bold;
+    margin: 15px 0 6px;
+}
+
+.popup-box input,
+.popup-box textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #a9cbd2;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.popup-box textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+.close-button {
     position: absolute;
     top: 10px;
     right: 14px;
     border: none;
-    background: transparent;
-    color: #075b79;
-    font-size: 30px;
-    cursor: pointer;
+    background: none;
+    color: #555;
+    font-size: 28px;
 }
 
-.popup label {
-    display: block;
-    margin: 14px 0 6px;
-    font-weight: bold;
-}
-
-.popup input,
-.popup textarea {
+.share-button,
+.cancel-button {
     width: 100%;
-    padding: 12px;
-    border: 1px solid #9abacb;
-    border-radius: 9px;
-    font: inherit;
-}
-
-.popup textarea {
-    min-height: 90px;
-    resize: vertical;
-}
-
-.share-btn,
-.cancel-btn {
-    width: 100%;
-    margin-top: 14px;
     padding: 12px;
     border: none;
-    border-radius: 10px;
+    border-radius: 8px;
+    margin-top: 15px;
     font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
 }
 
-.share-btn {
-    color: white;
-    background: #087e9d;
+.share-button {
+    background: #00bcd4;
+    color: #00131e;
 }
 
-.cancel-btn {
-    color: #244052;
-    background: #dce9f0;
+.cancel-button {
+    background: #e8edf0;
+    color: #263746;
+    margin-top: 8px;
 }
 
 @media (max-width: 650px) {
-    .feed {
+    #feed {
         grid-template-columns: 1fr;
     }
 
-    .top-header h1 {
+    header h1 {
         font-size: 34px;
     }
 
-    .navbar {
-        gap: 8px;
+    nav {
+        gap: 7px;
     }
 
-    .nav-btn,
-    .create-btn {
+    .nav-button,
+    .add-button {
         padding: 10px 12px;
         font-size: 13px;
     }
