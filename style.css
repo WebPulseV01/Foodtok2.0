@@ -119,3 +119,30 @@ h2 {
 
 .post p {
     font
+```css
+/* EXTRA LARGE FOODTOK BUTTONS */
+.nav-button {
+    min-height: 72px !important;
+    padding: 20px 24px !important;
+    font-size: 21px !important;
+    font-weight: 800 !important;
+    border-radius: 18px !important;
+    cursor: pointer !important;
+}
+
+.create-button {
+    min-height: 75px !important;
+    font-size: 22px !important;
+    font-weight: 800 !important;
+}
+
+.like-button,
+.save-button {
+    min-height: 58px !important;
+    padding: 16px 24px !important;
+    font-size: 19px !important;
+    font-weight: 800 !important;
+    border-radius: 15px !important;
+    cursor: pointer !important;
+}
+```
