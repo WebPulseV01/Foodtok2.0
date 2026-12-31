@@ -1,273 +1,712 @@
 
-let nextOrder = Date.now();
+/* GENERAL WEBSITE STYLING */
 
-
-// POP-UP CONTROLS
-
-function openPopup() {
-    document.getElementById("popupOverlay").classList.add("active");
-    document.getElementById("foodName").focus();
+* {
+    box-sizing: border-box;
 }
 
-function closePopup() {
-    document.getElementById("popupOverlay").classList.remove("active");
-}
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: white;
+    min-height: 100vh;
 
-function overlayClick(event) {
-    if (event.target.id === "popupOverlay") {
-        closePopup();
-    }
-}
+    background: linear-gradient(
+        -45deg,
+        #00152e,
+        #003b5c,
+        #001f45,
+        #004c64
+    );
 
-document.addEventListener("keydown", function(event) {
-    if (event.key === "Escape") {
-        closePopup();
-    }
-});
-
-
-// NAVIGATION
-
-function showPage(page, clickedButton) {
-    const homePage = document.getElementById("homePage");
-    const profilePage = document.getElementById("profilePage");
-
-    homePage.classList.add("hidden");
-    profilePage.classList.add("hidden");
-
-    if (page === "home") {
-        homePage.classList.remove("hidden");
-        sortFeed("home");
-    }
-
-    if (page === "trending") {
-        homePage.classList.remove("hidden");
-        sortFeed("trending");
-    }
-
-    if (page === "profile") {
-        profilePage.classList.remove("hidden");
-        updateProfile();
-    }
-
-    document.querySelectorAll(".nav-button").forEach(function(button) {
-        button.classList.remove("active");
-    });
-
-    if (clickedButton) {
-        clickedButton.classList.add("active");
-    }
-
-    const heading = document.getElementById("feedTitle");
-
-    heading.textContent = page === "trending"
-        ? "🔥 Trending Food Posts"
-        : "🍕 Your Food Feed";
+    background-size: 400% 400%;
+    animation: backgroundMove 12s ease infinite;
 }
 
 
-// LIKE AND UNLIKE
+/* ANIMATED BACKGROUND */
 
-function likePost(button) {
-    const post = button.closest(".post");
-    let count = Number(post.dataset.likes);
+@keyframes backgroundMove {
 
-    if (button.dataset.liked === "true") {
-        count--;
-        button.dataset.liked = "false";
-        button.classList.remove("liked");
-        button.innerHTML = `❤️ Like (<span>${count}</span>)`;
-    } else {
-        count++;
-        button.dataset.liked = "true";
-        button.classList.add("liked");
-        button.innerHTML = `❤️ Liked (<span>${count}</span>)`;
+    0% {
+        background-position: 0% 50%;
     }
 
-    post.dataset.likes = count;
+    50% {
+        background-position: 100% 50%;
+    }
 
-    updateProfile();
+    100% {
+        background-position: 0% 50%;
+    }
+
 }
 
 
-// SORT FEED
+/* DESKTOP SIDEBAR */
 
-function sortFeed(type) {
-    const feed = document.getElementById("feed");
-    const posts = Array.from(feed.querySelectorAll(".post"));
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
 
-    posts.sort(function(a, b) {
-        if (type === "trending") {
-            return Number(b.dataset.likes) - Number(a.dataset.likes);
-        }
+    width: 235px;
+    height: 100vh;
 
-        return Number(b.dataset.order) - Number(a.dataset.order);
-    });
+    background: rgba(0, 10, 25, 0.96);
 
-    posts.forEach(function(post) {
-        feed.appendChild(post);
-    });
+    border-right: 2px solid #00e5ff;
+    box-shadow: 0 0 20px #00cfff44;
+
+    padding: 30px 18px;
+
+    display: flex;
+    flex-direction: column;
+
+    z-index: 500;
 }
 
 
-// YOUTUBE LINK RECOGNITION
+/* SIDEBAR LOGO */
 
-function getYouTubeId(url) {
-    try {
-        const link = new URL(url);
-        const host = link.hostname.replace(/^www\./, "");
-        const parts = link.pathname.split("/");
+.sidebar-logo {
+    color: #00e5ff;
 
-        if (host === "youtu.be") {
-            return parts[1] || null;
-        }
+    font-size: 27px;
+    font-weight: bold;
 
-        if (
-            host === "youtube.com" ||
-            host === "m.youtube.com" ||
-            host === "youtube-nocookie.com"
-        ) {
-            if (link.pathname === "/watch") {
-                return link.searchParams.get("v");
-            }
+    text-align: center;
 
-            if (
-                parts[1] === "shorts" ||
-                parts[1] === "embed" ||
-                parts[1] === "live"
-            ) {
-                return parts[2] || null;
-            }
-        }
-    } catch (error) {
-        return null;
-    }
+    margin-bottom: 45px;
 
-    return null;
+    text-shadow: 0 0 12px #00cfff;
 }
 
 
-// CREATE A POST
+/* NAVIGATION */
 
-function addPost(event) {
-    event.preventDefault();
+.navigation {
+    display: flex;
+    flex-direction: column;
 
-    const name = document.getElementById("foodName").value.trim();
-    const mediaURL = document.getElementById("imageURL").value.trim();
-    const caption = document.getElementById("caption").value.trim();
+    gap: 14px;
+}
 
-    if (!name || !mediaURL || !caption) {
-        alert("Please fill in all the boxes!");
-        return;
-    }
+.navigation button {
+    display: flex;
+    align-items: center;
 
-    let validURL;
+    gap: 15px;
 
-    try {
-        validURL = new URL(mediaURL);
+    width: 100%;
 
-        if (!["http:", "https:"].includes(validURL.protocol)) {
-            throw new Error("Invalid URL");
-        }
-    } catch (error) {
-        alert("Please enter a valid image or video URL.");
-        return;
-    }
+    padding: 15px;
 
-    const post = document.createElement("article");
-    post.className = "post";
-    post.dataset.likes = "0";
-    post.dataset.order = nextOrder++;
+    border-radius: 10px;
 
-    const heading = document.createElement("h2");
-    heading.textContent = "🍴 " + name;
+    font-size: 16px;
 
-    let media;
-    const url = validURL.href;
-    const youtubeId = getYouTubeId(url);
+    cursor: pointer;
 
-    if (youtubeId) {
-        // YOUTUBE VIDEO OR SHORT
-
-        media = document.createElement("iframe");
-
-        media.src =
-            "https://www.youtube-nocookie.com/embed/" +
-            encodeURIComponent(youtubeId);
-
-        media.title = name;
-        media.allow =
-            "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-
-        media.allowFullscreen = true;
-
-        if (url.includes("/shorts/")) {
-            media.className = "short-video";
-        }
-
-    } else if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
-        // DIRECT VIDEO FILE
-
-        media = document.createElement("video");
-        media.src = url;
-        media.controls = true;
-        media.playsInline = true;
-
-    } else {
-        // IMAGE
-
-        media = document.createElement("img");
-        media.src = url;
-        media.alt = name;
-
-        media.onerror = function() {
-            media.alt = "Image could not be loaded. Check the URL.";
-        };
-    }
-
-    const description = document.createElement("p");
-    description.textContent = caption;
-
-    const likeButton = document.createElement("button");
-    likeButton.className = "like-button";
-    likeButton.innerHTML = '❤️ Like (<span>0</span>)';
-
-    likeButton.onclick = function() {
-        likePost(likeButton);
-    };
-
-    post.append(heading, media, description, likeButton);
-
-    document.getElementById("feed").prepend(post);
-
-    document.getElementById("postForm").reset();
-
-    closePopup();
-
-    const homeButton = document.querySelectorAll(".nav-button")[0];
-    showPage("home", homeButton);
-
-    updateProfile();
+    transition: 0.25s;
 }
 
 
-// PROFILE STATISTICS
+/* NORMAL NAV BUTTONS */
 
-function updateProfile() {
-    const posts = document.querySelectorAll("#feed .post");
+.nav-button {
+    background: transparent;
 
-    let totalLikes = 0;
+    border: 1px solid transparent;
 
-    posts.forEach(function(post) {
-        totalLikes += Number(post.dataset.likes);
-    });
+    color: white;
+}
 
-    document.getElementById("postCount").textContent = posts.length;
-    document.getElementById("likeCount").textContent = totalLikes;
+.nav-button:hover,
+.nav-button.active {
+    background: #087fa5;
+
+    border-color: #00e5ff;
+
+    box-shadow: 0 0 12px #00cfff55;
 }
 
 
-// INITIAL NUMBERS
+/* CREATE BUTTON */
 
-updateProfile();
+.navigation .add-button {
+    background: #00d5e8;
 
+    color: #00131e;
+
+    border: none;
+
+    font-weight: bold;
+}
+
+.navigation .add-button:hover {
+    background: #6af5ff;
+
+    box-shadow: 0 0 18px #00e5ff;
+}
+
+
+/* NAV ICONS */
+
+.nav-icon {
+    font-size: 21px;
+}
+
+.nav-label {
+    font-weight: bold;
+}
+
+
+/* SIDEBAR FOOTER */
+
+.sidebar-footer {
+    margin-top: auto;
+
+    color: #7ef5ff;
+
+    text-align: center;
+
+    font-size: 12px;
+}
+
+
+/* MAIN WEBSITE CONTENT */
+
+main {
+    margin-left: 235px;
+
+    max-width: 1300px;
+
+    padding: 30px;
+}
+
+
+/* PAGE HEADINGS */
+
+h1 {
+    color: #00e5ff;
+
+    text-shadow: 0 0 12px #00cfff;
+
+    margin-top: 0;
+}
+
+.page-description {
+    color: #c4f8ff;
+
+    margin-bottom: 25px;
+}
+
+
+/* PAGE VISIBILITY */
+
+.hidden {
+    display: none !important;
+}
+
+
+/* FOOD FEED */
+
+#feed {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(260px, 1fr));
+
+    gap: 22px;
+}
+
+
+/* FOOD POSTS */
+
+.post {
+    background: rgba(0, 15, 35, 0.88);
+
+    border: 1px solid #00cfff;
+
+    border-radius: 15px;
+
+    padding: 15px;
+
+    box-shadow: 0 0 15px #00cfff33;
+
+    transition: transform 0.25s, box-shadow 0.25s;
+
+    overflow: hidden;
+}
+
+.post:hover {
+    transform: translateY(-5px);
+
+    box-shadow: 0 0 22px #00cfff88;
+}
+
+.post h2 {
+    color: #7ef5ff;
+
+    font-size: 20px;
+}
+
+.post p {
+    line-height: 1.5;
+
+    color: #e2faff;
+}
+
+
+/* POST IMAGES */
+
+.post img {
+    width: 100%;
+
+    height: 220px;
+
+    object-fit: cover;
+
+    border-radius: 10px;
+
+    display: block;
+}
+
+
+/* POST VIDEOS */
+
+.post iframe,
+.post video {
+    width: 100%;
+
+    height: 220px;
+
+    border: none;
+
+    border-radius: 10px;
+
+    display: block;
+}
+
+
+/* YOUTUBE SHORTS */
+
+.post iframe.short-video {
+    height: 420px;
+
+    max-width: 100%;
+
+    background: black;
+}
+
+
+/* LIKE BUTTON */
+
+.like-button {
+    background: #073e59;
+
+    color: white;
+
+    border: 1px solid #00d5ff;
+
+    border-radius: 8px;
+
+    padding: 10px 15px;
+
+    font-size: 14px;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+.like-button:hover {
+    background: #087fa5;
+}
+
+.like-button.liked {
+    background: #00c8d8;
+
+    color: #00131e;
+
+    font-weight: bold;
+}
+
+
+/* PROFILE CARD */
+
+.profile-card {
+    max-width: 550px;
+
+    margin: 50px auto;
+
+    padding: 35px 20px;
+
+    text-align: center;
+
+    background: rgba(0, 15, 35, 0.9);
+
+    border: 2px solid #00d5ff;
+
+    border-radius: 18px;
+
+    box-shadow: 0 0 25px #00cfff55;
+}
+
+.profile-icon {
+    font-size: 65px;
+
+    margin-bottom: 15px;
+}
+
+.profile-card h2 {
+    color: #00e5ff;
+}
+
+.profile-stats {
+    display: flex;
+
+    justify-content: center;
+
+    gap: 55px;
+
+    margin: 30px 0;
+}
+
+.profile-stats h3 {
+    color: #00e5ff;
+
+    font-size: 30px;
+
+    margin-bottom: 5px;
+}
+
+.profile-stats p {
+    color: #c4f8ff;
+}
+
+
+/* PROFILE CREATE BUTTON */
+
+.profile-add {
+    padding: 12px 20px;
+
+    border-radius: 9px;
+
+    border: none;
+
+    cursor: pointer;
+
+    font-weight: bold;
+}
+
+
+/* ADD BUTTON GENERAL */
+
+.add-button {
+    background: #00d5e8;
+
+    color: #00131e;
+
+    border: none;
+
+    border-radius: 9px;
+
+    padding: 12px 18px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+.add-button:hover {
+    background: #6af5ff;
+
+    box-shadow: 0 0 15px #00e5ff;
+}
+
+
+/* POPUP BACKGROUND */
+
+.popup-overlay {
+    position: fixed;
+
+    inset: 0;
+
+    background: rgba(0, 0, 0, 0.8);
+
+    display: none;
+
+    justify-content: center;
+
+    align-items: center;
+
+    padding: 15px;
+
+    z-index: 1000;
+}
+
+.popup-overlay.active {
+    display: flex;
+}
+
+
+/* POPUP BOX */
+
+.popup-box {
+    position: relative;
+
+    background: #001b35;
+
+    border: 2px solid #00e5ff;
+
+    box-shadow: 0 0 25px #00cfff77;
+
+    border-radius: 15px;
+
+    padding: 30px;
+
+    width: 100%;
+
+    max-width: 430px;
+
+    max-height: 90vh;
+
+    overflow-y: auto;
+}
+
+.popup-box h2 {
+    color: #00e5ff;
+
+    margin-top: 5px;
+}
+
+.popup-box p {
+    color: #c4f8ff;
+}
+
+
+/* CLOSE BUTTON */
+
+.close-button {
+    position: absolute;
+
+    top: 10px;
+
+    right: 15px;
+
+    background: transparent;
+
+    color: white;
+
+    border: none;
+
+    font-size: 30px;
+
+    cursor: pointer;
+}
+
+
+/* POPUP LABELS */
+
+.popup-box label {
+    display: block;
+
+    margin-top: 18px;
+
+    margin-bottom: 7px;
+
+    color: #7ef5ff;
+
+    font-weight: bold;
+}
+
+
+/* POPUP INPUTS */
+
+.popup-box input,
+.popup-box textarea {
+    width: 100%;
+
+    padding: 12px;
+
+    background: #002b4a;
+
+    color: white;
+
+    border: 1px solid #00cfff;
+
+    border-radius: 7px;
+
+    font-family: Arial, sans-serif;
+
+    font-size: 14px;
+}
+
+.popup-box textarea {
+    min-height: 90px;
+
+    resize: vertical;
+}
+
+.popup-box input:focus,
+.popup-box textarea:focus {
+    outline: 2px solid #00e5ff;
+}
+
+
+/* SHARE BUTTON */
+
+.share-button {
+    width: 100%;
+
+    margin-top: 22px;
+
+    padding: 13px;
+
+    background: #00d5e8;
+
+    color: #00131e;
+
+    border: none;
+
+    border-radius: 8px;
+
+    font-size: 15px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+.share-button:hover {
+    background: #6af5ff;
+}
+
+
+/* CANCEL BUTTON */
+
+.cancel-button {
+    width: 100%;
+
+    margin-top: 10px;
+
+    padding: 12px;
+
+    background: #17344b;
+
+    color: white;
+
+    border: 1px solid #55758b;
+
+    border-radius: 8px;
+
+    cursor: pointer;
+}
+
+.cancel-button:hover {
+    background: #294d68;
+}
+
+
+/* MOBILE BOTTOM NAVIGATION */
+
+@media (max-width: 650px) {
+
+    .sidebar {
+        top: auto;
+
+        bottom: 0;
+
+        left: 0;
+
+        width: 100%;
+
+        height: auto;
+
+        padding: 8px 5px;
+
+        border-right: none;
+
+        border-top: 2px solid #00e5ff;
+
+        box-shadow: 0 -5px 20px #00cfff44;
+
+        background: rgba(0, 10, 25, 0.98);
+    }
+
+    .sidebar-logo,
+    .sidebar-footer {
+        display: none;
+    }
+
+    .navigation {
+        display: flex;
+
+        flex-direction: row;
+
+        justify-content: space-around;
+
+        align-items: center;
+
+        gap: 3px;
+
+        width: 100%;
+    }
+
+    .navigation button {
+        flex: 1;
+
+        width: auto;
+
+        min-width: 0;
+
+        padding: 9px 3px;
+
+        flex-direction: column;
+
+        justify-content: center;
+
+        align-items: center;
+
+        gap: 4px;
+
+        font-size: 11px;
+
+        border-radius: 9px;
+    }
+
+    .nav-icon {
+        font-size: 21px;
+    }
+
+    .nav-label {
+        font-size: 11px;
+    }
+
+    main {
+        margin-left: 0;
+
+        padding: 20px 12px 100px;
+    }
+
+    #feed {
+        grid-template-columns: 1fr;
+    }
+
+    .post iframe.short-video {
+        height: 380px;
+    }
+
+    .profile-card {
+        margin: 20px auto;
+    }
+
+    .popup-box {
+        padding: 25px 20px;
+    }
+
+}
