@@ -13,11 +13,14 @@ function showPage(page) {
         section.classList.add("hidden");
     });
 
-    const selectedPage = document.getElementById(page + "Page");
+    const selected = document.getElementById(page + "Page");
 
-    if (selectedPage) {
-        selectedPage.classList.remove("hidden");
+    if (!selected) {
+        console.error("Page not found:", page + "Page");
+        return;
     }
+
+    selected.classList.remove("hidden");
 
     document.querySelectorAll(".nav-button").forEach(button => {
         button.classList.toggle("active", button.dataset.page === page);
@@ -30,7 +33,7 @@ function showPage(page) {
     if (page === "profile") updateProfile();
 }
 
-// CREATE POST POPUP
+// POPUP
 function openPopup() {
     document.getElementById("popupOverlay").classList.remove("hidden");
 }
@@ -43,27 +46,27 @@ function overlayClick(event) {
     if (event.target.id === "popupOverlay") closePopup();
 }
 
-// LIKE POSTS
+// LIKES
 function likePost(button) {
     const post = button.closest(".post");
-    const likes = Number(post.dataset.likes);
+    let likes = Number(post.dataset.likes);
 
     if (button.dataset.liked === "true") {
-        post.dataset.likes = likes - 1;
+        likes--;
         button.dataset.liked = "false";
     } else {
-        post.dataset.likes = likes + 1;
+        likes++;
         button.dataset.liked = "true";
         notifications.unshift("You liked " + post.querySelector("h3").textContent);
     }
 
-    button.textContent = "❤️ Like " + post.dataset.likes;
+    post.dataset.likes = likes;
+    button.textContent = "❤️ Like " + likes;
     saveData();
     updateProfile();
-    updateLeaderboard();
 }
 
-// SAVE POSTS
+// SAVING
 function toggleSave(button) {
     const post = button.closest(".post");
     const id = post.dataset.id;
@@ -86,11 +89,9 @@ function updateTrending() {
     const target = document.getElementById("trendingFeed");
     target.innerHTML = "";
 
-    const posts = [...document.querySelectorAll("#feed .post")];
-
-    posts.sort((a, b) => Number(b.dataset.likes) - Number(a.dataset.likes));
-
-    posts.forEach(post => target.appendChild(post.cloneNode(true)));
+    [...document.querySelectorAll("#feed .post")]
+        .sort((a, b) => Number(b.dataset.likes) - Number(a.dataset.likes))
+        .forEach(post => target.appendChild(post.cloneNode(true)));
 }
 
 // LEADERBOARD
@@ -110,7 +111,7 @@ function updateLeaderboard() {
         .forEach(([name, likes], index) => {
             const item = document.createElement("div");
             item.className = "leaderboard-item";
-            item.textContent = `${index + 1}. ${name} — ❤️ ${likes} likes`;
+            item.textContent = `🏆 ${index + 1}. ${name} — ${likes} likes`;
             target.appendChild(item);
         });
 }
@@ -121,27 +122,29 @@ function updateSaved() {
     target.innerHTML = "";
 
     savedIds.forEach(id => {
-        const original = document.querySelector(`#feed .post[data-id="${id}"]`);
+        const original = [...document.querySelectorAll("#feed .post")]
+            .find(post => post.dataset.id === id);
 
         if (original) {
             const copy = original.cloneNode(true);
-            copy.querySelectorAll(".like-button, .save-button").forEach(button => button.remove());
+            copy.querySelectorAll("button").forEach(button => button.remove());
 
-            const removeButton = document.createElement("button");
-            removeButton.textContent = "Remove from saved";
-            removeButton.onclick = () => {
+            const remove = document.createElement("button");
+            remove.textContent = "Remove saved post";
+            remove.className = "save-button";
+            remove.onclick = () => {
                 savedIds = savedIds.filter(savedId => savedId !== id);
                 saveData();
                 updateSaved();
             };
 
-            copy.appendChild(removeButton);
+            copy.appendChild(remove);
             target.appendChild(copy);
         }
     });
 
     if (!target.children.length) {
-        target.textContent = "You haven't saved any posts yet.";
+        target.textContent = "No saved posts yet. Save something from Home!";
     }
 }
 
@@ -151,12 +154,12 @@ function updateNotifications() {
     target.innerHTML = "";
 
     if (!notifications.length) {
-        target.textContent = "No notifications yet. Try liking or saving a post!";
+        target.textContent = "No notifications yet!";
         return;
     }
 
     notifications.forEach(message => {
-        const item = document.createElement("p");
+        const item = document.createElement("div");
         item.className = "notification-item";
         item.textContent = "🔔 " + message;
         target.appendChild(item);
@@ -172,13 +175,12 @@ function clearNotifications() {
 // PROFILE
 function updateProfile() {
     const posts = document.querySelectorAll("#feed .post");
-
     document.getElementById("postCount").textContent = posts.length;
 
-    let totalLikes = 0;
-    posts.forEach(post => totalLikes += Number(post.dataset.likes));
+    let total = 0;
+    posts.forEach(post => total += Number(post.dataset.likes));
 
-    document.getElementById("likeCount").textContent = totalLikes;
+    document.getElementById("likeCount").textContent = total;
 }
 
 // SEARCH
@@ -186,13 +188,11 @@ function searchPosts() {
     const query = document.getElementById("searchInput").value.toLowerCase();
 
     document.querySelectorAll("#feed .post").forEach(post => {
-        post.style.display = post.textContent.toLowerCase().includes(query)
-            ? ""
-            : "none";
+        post.style.display = post.textContent.toLowerCase().includes(query) ? "" : "none";
     });
 }
 
-// CREATE NEW POST
+// CREATE POST
 document.getElementById("postForm").addEventListener("submit", function(event) {
     event.preventDefault();
 
@@ -205,21 +205,29 @@ document.getElementById("postForm").addEventListener("submit", function(event) {
     post.dataset.id = "post-" + Date.now();
     post.dataset.author = "You";
     post.dataset.likes = "0";
-    post.dataset.order = Date.now();
 
-    post.innerHTML = `
-        <h3></h3>
-        <p>By You</p>
-        <img>
-        <p class="post-caption"></p>
-        <button class="like-button">❤️ Like 0</button>
-        <button class="save-button">🔖 Save</button>
-    `;
+    const heading = document.createElement("h3");
+    heading.textContent = name;
 
-    post.querySelector("h3").textContent = name;
-    post.querySelector("img").src = url;
-    post.querySelector(".post-caption").textContent = caption;
+    const author = document.createElement("p");
+    author.textContent = "By You";
 
+    const image = document.createElement("img");
+    image.src = url;
+    image.alt = name;
+
+    const description = document.createElement("p");
+    description.textContent = caption;
+
+    const like = document.createElement("button");
+    like.className = "like-button";
+    like.textContent = "❤️ Like 0";
+
+    const save = document.createElement("button");
+    save.className = "save-button";
+    save.textContent = "🔖 Save";
+
+    post.append(heading, author, image, description, like, save);
     document.getElementById("feed").prepend(post);
 
     this.reset();
@@ -228,31 +236,37 @@ document.getElementById("postForm").addEventListener("submit", function(event) {
     updateProfile();
 });
 
-// BUTTON CLICK EVENTS
+// ALL BUTTON CLICKS
 document.addEventListener("click", function(event) {
-    const navButton = event.target.closest(".nav-button");
-
-    if (navButton) {
-        showPage(navButton.dataset.page);
+    const nav = event.target.closest(".nav-button");
+    if (nav) {
+        showPage(nav.dataset.page);
         return;
     }
 
-    const likeButton = event.target.closest(".like-button");
-
-    if (likeButton) {
-        likePost(likeButton);
+    const like = event.target.closest(".like-button");
+    if (like) {
+        likePost(like);
         return;
     }
 
-    const saveButton = event.target.closest(".save-button");
-
-    if (saveButton) {
-        toggleSave(saveButton);
+    const save = event.target.closest(".save-button");
+    if (save) {
+        toggleSave(save);
     }
 });
 
-// INITIALISE
-updateProfile();
-updateLeaderboard();
-updateSaved();
+// STARTUP
+document.addEventListener("DOMContentLoaded", function() {
+    updateProfile();
+    updateLeaderboard();
+    updateSaved();
+
+    document.querySelectorAll("#feed .post").forEach(post => {
+        const button = post.querySelector(".save-button");
+        if (button && savedIds.includes(post.dataset.id)) {
+            button.textContent = "✅ Saved";
+        }
+    });
+});
 ```
