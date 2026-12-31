@@ -1,6 +1,8 @@
+
 let nextOrder = Date.now();
 
-// OPEN AND CLOSE THE POP-UP
+
+// POP-UP CONTROLS
 
 function openPopup() {
     document.getElementById("popupOverlay").classList.add("active");
@@ -16,8 +18,6 @@ function overlayClick(event) {
         closePopup();
     }
 }
-
-// CLOSE POP-UP WITH ESCAPE KEY
 
 document.addEventListener("keydown", function(event) {
     if (event.key === "Escape") {
@@ -56,27 +56,20 @@ function showPage(page, clickedButton) {
 
     if (clickedButton) {
         clickedButton.classList.add("active");
-    } else {
-        const buttons = document.querySelectorAll(".nav-button");
-        buttons[0].classList.add("active");
     }
 
-    const heading = document.querySelector("#homePage > h2");
+    const heading = document.getElementById("feedTitle");
 
-    if (page === "trending") {
-        heading.textContent = "🔥 Trending Food Posts";
-    } else {
-        heading.textContent = "🍕 Your Food Feed";
-    }
+    heading.textContent = page === "trending"
+        ? "🔥 Trending Food Posts"
+        : "🍕 Your Food Feed";
 }
 
 
-// LIKE AND UNLIKE POSTS
+// LIKE AND UNLIKE
 
 function likePost(button) {
     const post = button.closest(".post");
-    const countSpan = button.querySelector("span");
-
     let count = Number(post.dataset.likes);
 
     if (button.dataset.liked === "true") {
@@ -97,11 +90,10 @@ function likePost(button) {
 }
 
 
-// SORT POSTS
+// SORT FEED
 
 function sortFeed(type) {
     const feed = document.getElementById("feed");
-
     const posts = Array.from(feed.querySelectorAll(".post"));
 
     posts.sort(function(a, b) {
@@ -118,31 +110,67 @@ function sortFeed(type) {
 }
 
 
-// ADD A NEW POST
+// YOUTUBE LINK RECOGNITION
+
+function getYouTubeId(url) {
+    try {
+        const link = new URL(url);
+        const host = link.hostname.replace(/^www\./, "");
+        const parts = link.pathname.split("/");
+
+        if (host === "youtu.be") {
+            return parts[1] || null;
+        }
+
+        if (
+            host === "youtube.com" ||
+            host === "m.youtube.com" ||
+            host === "youtube-nocookie.com"
+        ) {
+            if (link.pathname === "/watch") {
+                return link.searchParams.get("v");
+            }
+
+            if (
+                parts[1] === "shorts" ||
+                parts[1] === "embed" ||
+                parts[1] === "live"
+            ) {
+                return parts[2] || null;
+            }
+        }
+    } catch (error) {
+        return null;
+    }
+
+    return null;
+}
+
+
+// CREATE A POST
 
 function addPost(event) {
     event.preventDefault();
 
     const name = document.getElementById("foodName").value.trim();
-    const imageURL = document.getElementById("imageURL").value.trim();
+    const mediaURL = document.getElementById("imageURL").value.trim();
     const caption = document.getElementById("caption").value.trim();
 
-    if (!name || !imageURL || !caption) {
+    if (!name || !mediaURL || !caption) {
         alert("Please fill in all the boxes!");
         return;
     }
 
-    // Check that the link is a valid web address
     let validURL;
 
     try {
-        validURL = new URL(imageURL);
+        validURL = new URL(mediaURL);
 
         if (!["http:", "https:"].includes(validURL.protocol)) {
-            throw new Error("Invalid image URL");
+            throw new Error("Invalid URL");
         }
     } catch (error) {
-        alert("Please enter a valid image URL.");
+        alert("Please enter a valid image or video URL.");
         return;
     }
 
@@ -154,13 +182,48 @@ function addPost(event) {
     const heading = document.createElement("h2");
     heading.textContent = "🍴 " + name;
 
-    const image = document.createElement("img");
-    image.src = validURL.href;
-    image.alt = name;
+    let media;
+    const url = validURL.href;
+    const youtubeId = getYouTubeId(url);
 
-    image.onerror = function() {
-        image.alt = "Image could not be loaded. Check the image URL.";
-    };
+    if (youtubeId) {
+        // YOUTUBE VIDEO OR SHORT
+
+        media = document.createElement("iframe");
+
+        media.src =
+            "https://www.youtube-nocookie.com/embed/" +
+            encodeURIComponent(youtubeId);
+
+        media.title = name;
+        media.allow =
+            "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+
+        media.allowFullscreen = true;
+
+        if (url.includes("/shorts/")) {
+            media.className = "short-video";
+        }
+
+    } else if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
+        // DIRECT VIDEO FILE
+
+        media = document.createElement("video");
+        media.src = url;
+        media.controls = true;
+        media.playsInline = true;
+
+    } else {
+        // IMAGE
+
+        media = document.createElement("img");
+        media.src = url;
+        media.alt = name;
+
+        media.onerror = function() {
+            media.alt = "Image could not be loaded. Check the URL.";
+        };
+    }
 
     const description = document.createElement("p");
     description.textContent = caption;
@@ -173,17 +236,14 @@ function addPost(event) {
         likePost(likeButton);
     };
 
-    post.append(heading, image, description, likeButton);
+    post.append(heading, media, description, likeButton);
 
     document.getElementById("feed").prepend(post);
 
-    // Clear the form
     document.getElementById("postForm").reset();
 
-    // Close the pop-up
     closePopup();
 
-    // Return to Home so the new post is visible
     const homeButton = document.querySelectorAll(".nav-button")[0];
     showPage("home", homeButton);
 
@@ -191,7 +251,7 @@ function addPost(event) {
 }
 
 
-// UPDATE PROFILE NUMBERS
+// PROFILE STATISTICS
 
 function updateProfile() {
     const posts = document.querySelectorAll("#feed .post");
@@ -207,6 +267,7 @@ function updateProfile() {
 }
 
 
-// SET INITIAL PROFILE NUMBERS
+// INITIAL NUMBERS
 
 updateProfile();
+
