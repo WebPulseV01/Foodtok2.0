@@ -1,3 +1,7 @@
+```css
+/* =========================
+   FOODTOK - COMPLETE DESIGN
+========================= */
 
 * {
     box-sizing: border-box;
@@ -5,6 +9,7 @@
 
 body {
     margin: 0;
+    padding: 0;
     font-family: Arial, sans-serif;
     color: white;
     background: linear-gradient(-45deg, #07152e, #102b55, #064e59, #101a3d);
@@ -18,7 +23,8 @@ body {
     100% { background-position: 0% 50%; }
 }
 
-/* BIG SIDEBAR */
+/* SIDEBAR */
+
 .sidebar {
     position: fixed;
     top: 0;
@@ -26,12 +32,12 @@ body {
     width: 260px;
     height: 100vh;
     padding: 25px 18px;
-    background: rgba(3, 12, 30, 0.95);
+    background: rgba(3, 12, 30, 0.96);
     display: flex;
     flex-direction: column;
     gap: 14px;
-    z-index: 10;
     overflow-y: auto;
+    z-index: 10;
 }
 
 .sidebar h1 {
@@ -40,16 +46,17 @@ body {
     color: #38f5e5;
 }
 
-/* BIG NAVIGATION BUTTONS */
+/* NAVIGATION BUTTONS */
+
 .nav-button {
     width: 100%;
-    min-height: 58px;
-    padding: 16px 20px;
+    min-height: 68px;
+    padding: 18px 20px;
     border: none;
-    border-radius: 14px;
+    border-radius: 15px;
     background: #142b4d;
     color: white;
-    font-size: 19px;
+    font-size: 20px;
     font-weight: bold;
     text-align: left;
     cursor: pointer;
@@ -59,24 +66,26 @@ body {
 .nav-button:hover,
 .nav-button.active {
     background: linear-gradient(90deg, #00c9c8, #087cff);
-    transform: scale(1.03);
+    transform: scale(1.02);
 }
 
-/* CREATE POST BUTTON */
+/* CREATE POST */
+
 .create-button {
     width: 100%;
-    min-height: 62px;
-    padding: 16px;
+    min-height: 70px;
+    padding: 18px;
     border: none;
-    border-radius: 14px;
+    border-radius: 15px;
     background: linear-gradient(90deg, #00e5c0, #087cff);
     color: white;
-    font-size: 19px;
+    font-size: 21px;
     font-weight: bold;
     cursor: pointer;
 }
 
 /* MAIN CONTENT */
+
 main {
     margin-left: 260px;
     padding: 35px;
@@ -95,7 +104,8 @@ h2 {
     display: none !important;
 }
 
-/* FEED */
+/* FOOD FEED */
+
 #feed,
 #trendingFeed,
 #savedPosts {
@@ -106,368 +116,64 @@ h2 {
 }
 
 .post {
-    background: rgba(8, 23, 48, 0.95);
-    border: 1px solid rgba(65, 230, 230, 0.3);
+    background: rgba(8, 23, 48, 0.96);
+    border: 1px solid rgba(65, 230, 230, 0.4);
     border-radius: 20px;
     padding: 20px;
     overflow: hidden;
 }
 
 .post h3 {
-    font-size: 23px;
+    font-size: 24px;
 }
 
 .post p {
-    font
-```css
-/* EXTRA LARGE FOODTOK BUTTONS */
-.nav-button {
-    min-height: 72px !important;
-    padding: 20px 24px !important;
-    font-size: 21px !important;
-    font-weight: 800 !important;
-    border-radius: 18px !important;
-    cursor: pointer !important;
+    font-size: 17px;
+    line-height: 1.5;
 }
 
-.create-button {
-    min-height: 75px !important;
-    font-size: 22px !important;
-    font-weight: 800 !important;
+.post img,
+.post iframe {
+    width: 100%;
+    min-height: 200px;
+    border-radius: 14px;
+    object-fit: cover;
 }
 
-.like-button,
-.save-button {
-    min-height: 58px !important;
-    padding: 16px 24px !important;
-    font-size: 19px !important;
-    font-weight: 800 !important;
-    border-radius: 15px !important;
-    cursor: pointer !important;
+/* BIG LIKE AND SAVE BUTTONS */
+
+.post .like-button,
+.post .save-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 150px;
+    min-height: 65px;
+    padding: 15px 18px;
+    margin: 12px 8px 8px 0;
+    border: 2px solid #38f5e5;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #00d9c5, #087cff);
+    color: white;
+    font-size: 19px;
+    font-weight: 800;
+    cursor: pointer;
+    pointer-events: auto;
+    position: relative;
+    z-index: 2;
+    transition: transform 0.2s;
 }
-```
 
-```javascript
-document.addEventListener("DOMContentLoaded", function () {
-
-    let savedIds = JSON.parse(localStorage.getItem("foodtokSaved") || "[]");
-    let notifications = JSON.parse(localStorage.getItem("foodtokNotifications") || "[]");
-
-    function saveData() {
-        localStorage.setItem("foodtokSaved", JSON.stringify(savedIds));
-        localStorage.setItem("foodtokNotifications", JSON.stringify(notifications));
-    }
-
-    // NAVIGATION
-    function showPage(page) {
-        document.querySelectorAll(".page").forEach(section => {
-            section.classList.add("hidden");
-        });
-
-        const selected = document.getElementById(page + "Page");
-
-        if (!selected) {
-            alert("Page not found: " + page);
-            return;
-        }
-
-        selected.classList.remove("hidden");
-
-        document.querySelectorAll(".nav-button").forEach(button => {
-            button.classList.toggle("active", button.dataset.page === page);
-        });
-
-        if (page === "trending") updateTrending();
-        if (page === "leaderboard") updateLeaderboard();
-        if (page === "saved") updateSaved();
-        if (page === "notifications") updateNotifications();
-        if (page === "profile") updateProfile();
-    }
-
-    // POPUP
-    window.openPopup = function () {
-        document.getElementById("popupOverlay").classList.remove("hidden");
-    };
-
-    window.closePopup = function () {
-        document.getElementById("popupOverlay").classList.add("hidden");
-    };
-
-    window.overlayClick = function (event) {
-        if (event.target.id === "popupOverlay") window.closePopup();
-    };
-
-    // LIKE
-    function likePost(button) {
-        const post = button.closest(".post");
-        if (!post) return;
-
-        let likes = Number(post.dataset.likes);
-
-        if (button.dataset.liked === "true") {
-            likes--;
-            button.dataset.liked = "false";
-        } else {
-            likes++;
-            button.dataset.liked = "true";
-            notifications.unshift("You liked " + post.querySelector("h3").textContent);
-        }
-
-        post.dataset.likes = likes;
-        button.textContent = "❤️ Like " + likes;
-
-        saveData();
-        updateProfile();
-        updateLeaderboard();
-    }
-
-    // SAVE
-    function toggleSave(button) {
-        const post = button.closest(".post");
-        if (!post) return;
-
-        const id = post.dataset.id;
-
-        if (savedIds.includes(id)) {
-            savedIds = savedIds.filter(item => item !== id);
-            button.textContent = "🔖 Save";
-        } else {
-            savedIds.push(id);
-            button.textContent = "✅ Saved";
-            notifications.unshift("You saved " + post.querySelector("h3").textContent);
-        }
-
-        saveData();
-        updateSaved();
-    }
-
-    // TRENDING
-    function updateTrending() {
-        const target = document.getElementById("trendingFeed");
-        target.innerHTML = "";
-
-        [...document.querySelectorAll("#feed .post")]
-            .sort((a, b) => Number(b.dataset.likes) - Number(a.dataset.likes))
-            .forEach(post => target.appendChild(post.cloneNode(true)));
-    }
-
-    // LEADERBOARD
-    function updateLeaderboard() {
-        const target = document.getElementById("leaderboardList");
-        target.innerHTML = "";
-
-        const creators = {};
-
-        document.querySelectorAll("#feed .post").forEach(post => {
-            const name = post.dataset.author;
-            creators[name] = (creators[name] || 0) + Number(post.dataset.likes);
-        });
-
-        Object.entries(creators)
-            .sort((a, b) => b[1] - a[1])
-            .forEach(([name, likes], index) => {
-                const item = document.createElement("div");
-                item.className = "leaderboard-item";
-                item.textContent = `🏆 ${index + 1}. ${name} — ❤️ ${likes} likes`;
-                target.appendChild(item);
-            });
-    }
-
-    // SAVED POSTS
-    function updateSaved() {
-        const target = document.getElementById("savedPosts");
-        target.innerHTML = "";
-
-        savedIds.forEach(id => {
-            const original = [...document.querySelectorAll("#feed .post")]
-                .find(post => post.dataset.id === id);
-
-            if (!original) return;
-
-            const copy = original.cloneNode(true);
-            copy.querySelectorAll("button").forEach(button => button.remove());
-
-            const remove = document.createElement("button");
-            remove.className = "save-button";
-            remove.textContent = "Remove saved post";
-
-            remove.addEventListener("click", () => {
-                savedIds = savedIds.filter(item => item !== id);
-                saveData();
-                updateSaved();
-            });
-
-            copy.appendChild(remove);
-            target.appendChild(copy);
-        });
-
-        if (!target.children.length) {
-            target.textContent = "You haven't saved any posts yet.";
-        }
-    }
-
-    // NOTIFICATIONS
-    function updateNotifications() {
-        const target = document.getElementById("notificationList");
-        target.innerHTML = "";
-
-        if (!notifications.length) {
-            target.textContent = "No notifications yet. Like or save a post!";
-            return;
-        }
-
-        notifications.forEach(message => {
-            const item = document.createElement("div");
-            item.className = "notification-item";
-            item.textContent = "🔔 " + message;
-            target.appendChild(item);
-        });
-    }
-
-    window.clearNotifications = function () {
-        notifications = [];
-        saveData();
-        updateNotifications();
-    };
-
-    // PROFILE
-    function updateProfile() {
-        const posts = document.querySelectorAll("#feed .post");
-        document.getElementById("postCount").textContent = posts.length;
-
-        let total = 0;
-        posts.forEach(post => total += Number(post.dataset.likes));
-
-        document.getElementById("likeCount").textContent = total;
-    }
-
-    // SEARCH
-    window.searchPosts = function () {
-        const query = document.getElementById("searchInput").value.toLowerCase();
-
-        document.querySelectorAll("#feed .post").forEach(post => {
-            post.style.display = post.textContent.toLowerCase().includes(query) ? "" : "none";
-        });
-    };
-
-    // CREATE POST
-    const form = document.getElementById("postForm");
-
-    if (form) {
-        form.addEventListener("submit", function (event) {
-            event.preventDefault();
-
-            const name = document.getElementById("foodName").value;
-            const url = document.getElementById("imageURL").value;
-            const caption = document.getElementById("caption").value;
-
-            const post = document.createElement("article");
-            post.className = "post";
-            post.dataset.id = "post-" + Date.now();
-            post.dataset.author = "You";
-            post.dataset.likes = "0";
-
-            const heading = document.createElement("h3");
-            heading.textContent = name;
-
-            const author = document.createElement("p");
-            author.textContent = "By You";
-
-            const image = document.createElement("img");
-            image.src = url;
-            image.alt = name;
-
-            const description = document.createElement("p");
-            description.textContent = caption;
-
-            const like = document.createElement("button");
-            like.className = "like-button";
-            like.textContent = "❤️ Like 0";
-
-            const save = document.createElement("button");
-            save.className = "save-button";
-            save.textContent = "🔖 Save";
-
-            post.append(heading, author, image, description, like, save);
-            document.getElementById("feed").prepend(post);
-
-            form.reset();
-            window.closePopup();
-            showPage("home");
-            updateProfile();
-        });
-    }
-
-    // CONNECT BUTTONS
-    document.addEventListener("click", function (event) {
-        const nav = event.target.closest(".nav-button");
-
-        if (nav) {
-            showPage(nav.dataset.page);
-            return;
-        }
-
-        const like = event.target.closest(".like-button");
-
-        if (like) {
-            likePost(like);
-            return;
-        }
-
-        const save = event.target.closest(".save-button");
-
-        if (save) {
-            toggleSave(save);
-        }
-    });
-
-    // INITIAL SETUP
-    document.querySelectorAll("#feed .post").forEach(post => {
-        const button = post.querySelector(".save-button");
-
-        if (button && savedIds.includes(post.dataset.id)) {
-            button.textContent = "✅ Saved";
-        }
-    });
-    
-/* FOODTOK BUTTON FIX */
-#feed .post button.like-button,
-#feed .post button.save-button {
-    display: inline-block !important;
-    width: auto !important;
-    min-width: 125px !important;
-    min-height: 60px !important;
-    padding: 16px 22px !important;
-    margin: 12px 8px 12px 0 !important;
-    font-size: 19px !important;
-    color: white !important;
-    background: linear-gradient(90deg, #087cff, #00c9c8) !important;
-    border: 0 !important;
-    border-radius: 14px !important;
-    cursor: pointer !important;
-    position: relative !important;
-    z-index: 2 !important;
+.post .like-button:hover,
+.post .save-button:hover {
+    transform: scale(1.06);
 }
+
+/* SEARCH BAR */
 
 #searchInput {
-    width: 100% !important;
-    max-width: 700px !important;
-    min-height: 58px !important;
-    padding: 16px 20px !important;
-    font-size: 19px !important;
-    border-radius: 14px !important;
-}
-
-.nav-button {
-    min-height: 70px !important;
-    font-size: 21px !important;
-    cursor: pointer !important;
-}
-
-
-    updateProfile();
-    updateLeaderboard();
-    updateSaved();
-
-});
-
+    display: block;
+    width: 100%;
+    max-width: 700px;
+    min-height: 65px;
+    padding: 18px 
