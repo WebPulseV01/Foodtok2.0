@@ -1,67 +1,83 @@
-// Navigation
-const pages = {
-    home: document.getElementById("homePage"),
-    trending: document.getElementById("trendingPage"),
-    profile: document.getElementById("profilePage")
-};
+let nextOrder = Date.now();
 
-const navButtons = document.querySelectorAll(".nav-btn");
-
-navButtons.forEach(button => {
-    button.addEventListener("click", () => {
-        showPage(button.dataset.page);
-    });
-});
-
-function showPage(pageName) {
-    Object.values(pages).forEach(page => {
-        page.classList.remove("active-page");
-    });
-
-    pages[pageName].classList.add("active-page");
-
-    navButtons.forEach(button => {
-        button.classList.toggle(
-            "active",
-            button.dataset.page === pageName
-        );
-    });
-
-    if (pageName === "trending") {
-        showTrending();
-    }
-
-    if (pageName === "profile") {
-        updateProfile();
-    }
-}
-
-// Popup controls
-const popupOverlay = document.getElementById("popupOverlay");
-
-document.getElementById("openPopup").addEventListener("click", openPopup);
-document.getElementById("closePopup").addEventListener("click", closePopup);
-document.getElementById("cancelPopup").addEventListener("click", closePopup);
-document.getElementById("sharePost").addEventListener("click", addPost);
+// OPEN AND CLOSE THE POP-UP
 
 function openPopup() {
-    popupOverlay.classList.add("active");
+    document.getElementById("popupOverlay").classList.add("active");
+    document.getElementById("foodName").focus();
 }
 
 function closePopup() {
-    popupOverlay.classList.remove("active");
+    document.getElementById("popupOverlay").classList.remove("active");
 }
 
-popupOverlay.addEventListener("click", function(event) {
-    if (event.target === popupOverlay) {
+function overlayClick(event) {
+    if (event.target.id === "popupOverlay") {
+        closePopup();
+    }
+}
+
+// CLOSE POP-UP WITH ESCAPE KEY
+
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
         closePopup();
     }
 });
 
-// Like buttons
+
+// NAVIGATION
+
+function showPage(page, clickedButton) {
+    const homePage = document.getElementById("homePage");
+    const profilePage = document.getElementById("profilePage");
+
+    homePage.classList.add("hidden");
+    profilePage.classList.add("hidden");
+
+    if (page === "home") {
+        homePage.classList.remove("hidden");
+        sortFeed("home");
+    }
+
+    if (page === "trending") {
+        homePage.classList.remove("hidden");
+        sortFeed("trending");
+    }
+
+    if (page === "profile") {
+        profilePage.classList.remove("hidden");
+        updateProfile();
+    }
+
+    document.querySelectorAll(".nav-button").forEach(function(button) {
+        button.classList.remove("active");
+    });
+
+    if (clickedButton) {
+        clickedButton.classList.add("active");
+    } else {
+        const buttons = document.querySelectorAll(".nav-button");
+        buttons[0].classList.add("active");
+    }
+
+    const heading = document.querySelector("#homePage > h2");
+
+    if (page === "trending") {
+        heading.textContent = "🔥 Trending Food Posts";
+    } else {
+        heading.textContent = "🍕 Your Food Feed";
+    }
+}
+
+
+// LIKE AND UNLIKE POSTS
+
 function likePost(button) {
+    const post = button.closest(".post");
     const countSpan = button.querySelector("span");
-    let count = Number(countSpan.textContent);
+
+    let count = Number(post.dataset.likes);
 
     if (button.dataset.liked === "true") {
         count--;
@@ -75,165 +91,122 @@ function likePost(button) {
         button.innerHTML = `❤️ Liked (<span>${count}</span>)`;
     }
 
+    post.dataset.likes = count;
+
     updateProfile();
 }
 
-function setupLikeButtons() {
-    document.querySelectorAll(".like-btn").forEach(button => {
-        if (button.dataset.ready === "true") return;
 
-        button.dataset.ready = "true";
+// SORT POSTS
 
-        button.addEventListener("click", function() {
-            likePost(button);
-        });
-    });
-}
-
-// Trending page
-function showTrending() {
+function sortFeed(type) {
     const feed = document.getElementById("feed");
-    const trendingFeed = document.getElementById("trendingFeed");
-
-    trendingFeed.innerHTML = "";
 
     const posts = Array.from(feed.querySelectorAll(".post"));
 
-    posts.sort((a, b) => {
-        const likesA = Number(a.querySelector(".like-btn span").textContent);
-        const likesB = Number(b.querySelector(".like-btn span").textContent);
-        return likesB - likesA;
+    posts.sort(function(a, b) {
+        if (type === "trending") {
+            return Number(b.dataset.likes) - Number(a.dataset.likes);
+        }
+
+        return Number(b.dataset.order) - Number(a.dataset.order);
     });
 
-    posts.forEach(post => {
-        trendingFeed.appendChild(post.cloneNode(true));
+    posts.forEach(function(post) {
+        feed.appendChild(post);
     });
-
-    setupLikeButtons();
 }
 
-// Profile statistics
+
+// ADD A NEW POST
+
+function addPost(event) {
+    event.preventDefault();
+
+    const name = document.getElementById("foodName").value.trim();
+    const imageURL = document.getElementById("imageURL").value.trim();
+    const caption = document.getElementById("caption").value.trim();
+
+    if (!name || !imageURL || !caption) {
+        alert("Please fill in all the boxes!");
+        return;
+    }
+
+    // Check that the link is a valid web address
+    let validURL;
+
+    try {
+        validURL = new URL(imageURL);
+
+        if (!["http:", "https:"].includes(validURL.protocol)) {
+            throw new Error("Invalid image URL");
+        }
+    } catch (error) {
+        alert("Please enter a valid image URL.");
+        return;
+    }
+
+    const post = document.createElement("article");
+    post.className = "post";
+    post.dataset.likes = "0";
+    post.dataset.order = nextOrder++;
+
+    const heading = document.createElement("h2");
+    heading.textContent = "🍴 " + name;
+
+    const image = document.createElement("img");
+    image.src = validURL.href;
+    image.alt = name;
+
+    image.onerror = function() {
+        image.alt = "Image could not be loaded. Check the image URL.";
+    };
+
+    const description = document.createElement("p");
+    description.textContent = caption;
+
+    const likeButton = document.createElement("button");
+    likeButton.className = "like-button";
+    likeButton.innerHTML = '❤️ Like (<span>0</span>)';
+
+    likeButton.onclick = function() {
+        likePost(likeButton);
+    };
+
+    post.append(heading, image, description, likeButton);
+
+    document.getElementById("feed").prepend(post);
+
+    // Clear the form
+    document.getElementById("postForm").reset();
+
+    // Close the pop-up
+    closePopup();
+
+    // Return to Home so the new post is visible
+    const homeButton = document.querySelectorAll(".nav-button")[0];
+    showPage("home", homeButton);
+
+    updateProfile();
+}
+
+
+// UPDATE PROFILE NUMBERS
+
 function updateProfile() {
     const posts = document.querySelectorAll("#feed .post");
 
     let totalLikes = 0;
 
-    posts.forEach(post => {
-        totalLikes += Number(
-            post.querySelector(".like-btn span").textContent
-        );
+    posts.forEach(function(post) {
+        totalLikes += Number(post.dataset.likes);
     });
 
     document.getElementById("postCount").textContent = posts.length;
     document.getElementById("likeCount").textContent = totalLikes;
 }
 
-// YouTube link checker
-function getYouTubeId(url) {
-    try {
-        const link = new URL(url);
-        const host = link.hostname.replace(/^www\./, "");
 
-        if (host === "youtu.be") {
-            return link.pathname.split("/")[1];
-        }
+// SET INITIAL PROFILE NUMBERS
 
-        if (host === "youtube.com" || host === "m.youtube.com") {
-            if (link.pathname === "/watch") {
-                return link.searchParams.get("v");
-            }
-
-            const parts = link.pathname.split("/");
-
-            if (["shorts", "embed"].includes(parts[1])) {
-                return parts[2];
-            }
-        }
-    } catch (error) {
-        return null;
-    }
-
-    return null;
-}
-
-// Create a post
-function addPost() {
-    const name = document.getElementById("name").value.trim();
-    const image = document.getElementById("image").value.trim();
-    const caption = document.getElementById("caption").value.trim();
-
-    if (!name || !image || !caption) {
-        alert("Please fill in all the boxes!");
-        return;
-    }
-
-    let validURL;
-
-    try {
-        validURL = new URL(image);
-
-        if (!["http:", "https:"].includes(validURL.protocol)) {
-            throw new Error("Invalid URL");
-        }
-    } catch (error) {
-        alert("Please enter a valid image or video URL.");
-        return;
-    }
-
-    const post = document.createElement("article");
-    post.className = "post";
-
-    const heading = document.createElement("h2");
-    heading.textContent = "🍴 " + name;
-
-    let media;
-    const youtubeId = getYouTubeId(image);
-
-    if (youtubeId) {
-        media = document.createElement("iframe");
-        media.src = "https://www.youtube.com/embed/" + encodeURIComponent(youtubeId);
-        media.title = "Food video";
-        media.allowFullscreen = true;
-    } else if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(image)) {
-        media = document.createElement("video");
-        media.src = image;
-        media.controls = true;
-        media.playsInline = true;
-    } else {
-        media = document.createElement("img");
-        media.src = image;
-        media.alt = name;
-    }
-
-    const description = document.createElement("p");
-    description.textContent = caption;
-
-    const rating = document.createElement("p");
-    rating.className = "rating";
-    rating.textContent = "⭐ New food discovery!";
-
-    const button = document.createElement("button");
-    button.className = "like-btn";
-    button.innerHTML = '❤️ Like (<span>0</span>)';
-
-    button.addEventListener("click", function() {
-        likePost(button);
-    });
-
-    post.append(heading, media, description, rating, button);
-
-    document.getElementById("feed").prepend(post);
-
-    document.getElementById("name").value = "";
-    document.getElementById("image").value = "";
-    document.getElementById("caption").value = "";
-
-    closePopup();
-    updateProfile();
-
-    showPage("home");
-}
-
-// Set everything up when the page loads
-setupLikeButtons();
 updateProfile();
