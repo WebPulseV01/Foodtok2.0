@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,205 +9,103 @@
 </head>
 <body>
 
-<aside class="sidebar">
-    <div class="sidebar-logo">🍔 FoodTok</div>
+    <aside class="sidebar">
+        <h1>🍔 FoodTok</h1>
 
-    <nav class="navigation">
         <button class="nav-button active" data-page="home">🏠 Home</button>
         <button class="nav-button" data-page="trending">🔥 Trending</button>
         <button class="nav-button" data-page="leaderboard">🏆 Leaderboard</button>
         <button class="nav-button" data-page="saved">🔖 Saved</button>
         <button class="nav-button" data-page="notifications">🔔 Notifications</button>
         <button class="nav-button" data-page="profile">👤 Profile</button>
-        <button class="add-button" onclick="openPopup()">➕ Create Post</button>
-    </nav>
 
-    <div class="sidebar-footer">Discover. Share. Eat.</div>
-</aside>
+        <button class="create-button" onclick="openPopup()">＋ Create Post</button>
+    </aside>
 
-<main>
-
-    <!-- HOME -->
-
-    <section id="homePage" class="page">
-        <h1>🍕 Welcome to FoodTok!</h1>
-        <p class="page-description">Discover delicious food from everywhere.</p>
-
-        <div class="challenge-card">
-            <h2>🎯 Daily Food Challenge</h2>
-            <h3>Today's challenge: Share your favourite dessert!</h3>
-            <p>Show the FoodTok community something sweet.</p>
-            <button class="action-button" onclick="openPopup()">Join the challenge</button>
-        </div>
-
-        <h2>⭐ Featured Food Post</h2>
-        <div id="featuredPost"></div>
-
-        <h2 id="feedTitle">🍴 Your Food Feed</h2>
-
-        <input
-            type="search"
-            id="searchInput"
-            placeholder="🔍 Search food, captions or creators..."
-            oninput="searchPosts()">
-
-        <div id="feed">
-
-            <article class="post" data-id="pizza" data-author="Alex" data-likes="24" data-order="8">
-                <h2>🍕 Delicious Pizza</h2>
-                <p class="creator">Posted by Alex</p>
-                <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800" alt="Pizza">
-                <p>Who doesn't love a cheesy pizza? 😋</p>
-                <button class="like-button">❤️ Like (<span>24</span>)</button>
-                <button class="save-button">🔖 Save</button>
-            </article>
-
-            <article class="post" data-id="burger" data-author="Sam" data-likes="18" data-order="7">
-                <h2>🍔 Juicy Burger</h2>
-                <p class="creator">Posted by Sam</p>
-                <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800" alt="Burger">
-                <p>This burger looks amazing!</p>
-                <button class="like-button">❤️ Like (<span>18</span>)</button>
-                <button class="save-button">🔖 Save</button>
-            </article>
-
-            <article class="post" data-id="sushi" data-author="Jamie" data-likes="31" data-order="6">
-                <h2>🍣 Fresh Sushi</h2>
-                <p class="creator">Posted by Jamie</p>
-                <img src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=800" alt="Sushi">
-                <p>Sushi lovers, this one's for you!</p>
-                <button class="like-button">❤️ Like (<span>31</span>)</button>
-                <button class="save-button">🔖 Save</button>
-            </article>
-
-            <article class="post" data-id="pancakes" data-author="Alex" data-likes="15" data-order="5">
-                <h2>🥞 Fluffy Pancakes</h2>
-                <p class="creator">Posted by Alex</p>
-                <img src="https://images.unsplash.com/photo-1528207776546-365bb710ee93?w=800" alt="Pancakes">
-                <p>Perfect breakfast goals!</p>
-                <button class="like-button">❤️ Like (<span>15</span>)</button>
-                <button class="save-button">🔖 Save</button>
-            </article>
-
-            <article class="post" data-id="donuts" data-author="Taylor" data-likes="27" data-order="4">
-                <h2>🍩 Sweet Donuts</h2>
-                <p class="creator">Posted by Taylor</p>
-                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?w=800" alt="Donuts">
-                <p>A little sweetness never hurts!</p>
-                <button class="like-button">❤️ Like (<span>27</span>)</button>
-                <button class="save-button">🔖 Save</button>
-            </article>
-
-            <article class="post" data-id="pasta" data-author="Sam" data-likes="19" data-order="3">
-                <h2>🍝 Creamy Pasta</h2>
-                <p class="creator">Posted by Sam</p>
-                <img src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=800" alt="Pasta">
-                <p>Pasta is always a good idea!</p>
-                <button class="like-button">❤️ Like (<span>19</span>)</button>
-                <button class="save-button">🔖 Save</button>
-            </article>
-
-            <article class="post" data-id="cooking" data-author="Jamie" data-likes="42" data-order="2">
-                <h2>👨‍🍳 Cooking Inspiration</h2>
-                <p class="creator">Posted by Jamie</p>
-                <iframe src="https://www.youtube-nocookie.com/embed/D0eyZAIDaOs" title="Cooking video" allowfullscreen></iframe>
-                <p>Get inspired and try something new!</p>
-                <button class="like-button">❤️ Like (<span>42</span>)</button>
-                <button class="save-button">🔖 Save</button>
-            </article>
-
-            <article class="post" data-id="short" data-author="Taylor" data-likes="56" data-order="1">
-                <h2>🎥 Quick Food Video</h2>
-                <p class="creator">Posted by Taylor</p>
-                <iframe class="short-video" src="https://www.youtube-nocookie.com/embed/Fty88qTzmrI" title="Food Short" allowfullscreen></iframe>
-                <p>Quick food inspiration!</p>
-                <button class="like-button">❤️ Like (<span>56</span>)</button>
-                <button class="save-button">🔖 Save</button>
-            </article>
-
-        </div>
-    </section>
-
-
-    <!-- LEADERBOARD -->
-
-    <section id="leaderboardPage" class="page hidden">
-        <h1>🏆 FoodTok Leaderboard</h1>
-        <p>Meet the creators with the most likes!</p>
-        <div id="leaderboardList"></div>
-    </section>
-
-
-    <!-- SAVED POSTS -->
-
-    <section id="savedPage" class="page hidden">
-        <h1>🔖 Your Saved Posts</h1>
-        <p>All your bookmarked food posts in one place.</p>
-        <div id="savedPosts"></div>
-    </section>
-
-
-    <!-- NOTIFICATIONS -->
-
-    <section id="notificationsPage" class="page hidden">
-        <h1>🔔 Notifications</h1>
-        <p>See your recent FoodTok activity here.</p>
-        <div id="notificationList"></div>
-        <button class="action-button" onclick="clearNotifications()">Clear notifications</button>
-    </section>
-
-
-    <!-- PROFILE -->
-
-    <section id="profilePage" class="page hidden">
-        <div class="profile-card">
-            <div class="profile-icon">👤</div>
-            <h2>My FoodTok Profile</h2>
-            <p>Welcome to your food corner!</p>
-
-            <div class="profile-stats">
-                <div>
-                    <h3 id="postCount">8</h3>
-                    <p>Posts</p>
-                </div>
-                <div>
-                    <h3 id="likeCount">232</h3>
-                    <p>Total Likes</p>
-                </div>
+    <main>
+        <section id="homePage" class="page">
+            <h2>Welcome to FoodTok! 🍕</h2>
+            <div class="challenge-card">
+                <h3>🍓 Daily Food Challenge</h3>
+                <p>Share your favourite food today!</p>
             </div>
+            <h2 id="feedTitle">Your Food Feed</h2>
+            <input id="searchInput" placeholder="Search food or creators..." oninput="searchPosts()">
+            <div id="featuredPost"></div>
+            <div id="feed">
+                <article class="post" data-id="pizza" data-author="Alex" data-likes="24" data-order="8">
+                    <h3>Pizza 🍕</h3>
+                    <p>By Alex</p>
+                    <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800">
+                    <p>Homemade pizza night!</p>
+                    <button class="like-button">❤️ Like 24</button>
+                    <button class="save-button">🔖 Save</button>
+                </article>
+                <article class="post" data-id="burger" data-author="Sam" data-likes="18" data-order="7">
+                    <h3>Burger 🍔</h3>
+                    <p>By Sam</p>
+                    <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800">
+                    <p>Juicy burger!</p>
+                    <button class="like-button">❤️ Like 18</button>
+                    <button class="save-button">🔖 Save</button>
+                </article>
+                <article class="post" data-id="sushi" data-author="Jamie" data-likes="31" data-order="6">
+                    <h3>Sushi 🍣</h3>
+                    <p>By Jamie</p>
+                    <img src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=800">
+                    <p>Sushi time!</p>
+                    <button class="like-button">❤️ Like 31</button>
+                    <button class="save-button">🔖 Save</button>
+                </article>
+            </div>
+        </section>
 
-            <button class="add-button" onclick="openPopup()">➕ Share a Food Post</button>
+        <section id="trendingPage" class="page hidden">
+            <h2>🔥 Trending Posts</h2>
+            <div id="trendingFeed"></div>
+        </section>
+
+        <section id="leaderboardPage" class="page hidden">
+            <h2>🏆 Leaderboard</h2>
+            <p>Creators with the most likes!</p>
+            <div id="leaderboardList"></div>
+        </section>
+
+        <section id="savedPage" class="page hidden">
+            <h2>🔖 Saved Posts</h2>
+            <div id="savedPosts"></div>
+        </section>
+
+        <section id="notificationsPage" class="page hidden">
+            <h2>🔔 Notifications</h2>
+            <button onclick="clearNotifications()">Clear notifications</button>
+            <div id="notificationList"></div>
+        </section>
+
+        <section id="profilePage" class="page hidden">
+            <h2>👤 Your Profile</h2>
+            <div class="profile-card">
+                <h3>FoodTok Creator</h3>
+                <p>Posts: <span id="postCount">0</span></p>
+                <p>Likes: <span id="likeCount">0</span></p>
+            </div>
+        </section>
+    </main>
+
+    <div id="popupOverlay" class="popup-overlay hidden" onclick="overlayClick(event)">
+        <div class="popup">
+            <button onclick="closePopup()">✖</button>
+            <h2>Create a Post 🍕</h2>
+            <form id="postForm">
+                <input id="foodName" placeholder="Food name" required>
+                <input id="imageURL" placeholder="Image URL" required>
+                <textarea id="caption" placeholder="Write a caption..."></textarea>
+                <button type="submit">Share Post</button>
+            </form>
         </div>
-    </section>
-
-</main>
-
-
-<!-- CREATE POST POPUP -->
-
-<div id="popupOverlay" class="popup-overlay" onclick="overlayClick(event)">
-    <div class="popup-box">
-        <button class="close-button" onclick="closePopup()">×</button>
-
-        <h2>🍽️ Create a Post</h2>
-        <p>Show everyone what you're eating!</p>
-
-        <form id="postForm">
-            <label for="foodName">Food name</label>
-            <input type="text" id="foodName" placeholder="e.g. Chocolate Cake" required>
-
-            <label for="imageURL">Image or video URL</label>
-            <input type="url" id="imageURL" placeholder="Paste an image, video or YouTube link" required>
-
-            <label for="caption">Caption</label>
-            <textarea id="caption" placeholder="Tell us about your food..." required></textarea>
-
-            <button type="submit" class="share-button">🚀 Share Post</button>
-            <button type="button" class="cancel-button" onclick="closePopup()">Cancel</button>
-        </form>
     </div>
-</div>
 
-<script src="script.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>
+```
