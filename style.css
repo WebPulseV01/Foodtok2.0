@@ -230,3 +230,54 @@ h2 {
         font-size: 22px;
     }
 }
+
+/* FOODTOK - LIKE AND SAVE BUTTON COLOURS */
+
+/* LIKE BUTTON */
+.post .like-button {
+    background-color: #ffe5e5;
+    color: #d93636;
+    border: 2px solid #ffb3b3;
+    transition: all 0.2s ease;
+}
+
+/* LIKE BUTTON WHEN CLICKED */
+.post .like-button.active,
+.post .like-button.liked,
+.post .like-button[aria-pressed="true"] {
+    background-color: #e53945;
+    color: white;
+    border-color: #e53945;
+}
+
+/* SAVE BUTTON */
+.post .save-button {
+    background-color: #e5f5e9;
+    color: #218838;
+    border: 2px solid #a8ddb5;
+    transition: all 0.2s ease;
+}
+
+/* SAVE BUTTON WHEN CLICKED */
+.post .save-button.active,
+.post .save-button.saved,
+.post .save-button[aria-pressed="true"] {
+    background-color: #218838;
+    color: white;
+    border-color: #218838;
+}
+
+/* BUTTON HOVER EFFECTS */
+.post .like-button:hover,
+.post .save-button:hover {
+    transform: scale(1.04);
+    cursor: pointer;
+}
+
+/* SMOOTH COLOUR CHANGES */
+.post .like-button,
+.post .save-button {
+    transition: background-color 0.25s ease,
+                color 0.25s ease,
+                transform 0.2s ease;
+}
