@@ -48,30 +48,34 @@ document.addEventListener("DOMContentLoaded", function () {
         if (event.target.id === "popupOverlay") window.closePopup();
     };
 
-    // LIKE
-    function likePost(button) {
-        const post = button.closest(".post");
-        if (!post) return;
+    // LIKE BUTTON
+function likePost(button) {
+    const post = button.closest(".post");
+    if (!post) return;
 
-        let likes = Number(post.dataset.likes);
+    let likes = Number(post.dataset.likes);
 
-        if (button.dataset.liked === "true") {
-            likes--;
-            button.dataset.liked = "false";
-        } else {
-            likes++;
-            button.dataset.liked = "true";
-            notifications.unshift("You liked " + post.querySelector("h3").textContent);
-        }
+    if (button.dataset.liked === "true") {
+        likes--;
+        button.dataset.liked = "false";
+        button.classList.remove("active");
+    } else {
+        likes++;
+        button.dataset.liked = "true";
+        button.classList.add("active");
 
-        post.dataset.likes = likes;
-        button.textContent = "❤️ Like " + likes;
-
-        saveData();
-        updateProfile();
-        updateLeaderboard();
+        notifications.unshift(
+            "You liked " + post.querySelector("h3").textContent
+        );
     }
 
+    post.dataset.likes = likes;
+    button.textContent = "❤️ Like " + likes;
+
+    saveData();
+    updateProfile();
+    updateLeaderboard();
+}
     // SAVE
     function toggleSave(button) {
         const post = button.closest(".post");
