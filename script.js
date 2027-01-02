@@ -49,51 +49,82 @@ document.addEventListener("DOMContentLoaded", function () {
     };
 
     // LIKE BUTTON
-function likePost(button) {
-    const post = button.closest(".post");
-    if (!post) return;
+    function likePost(button) {
+        const post = button.closest(".post");
+        if (!post) return;
 
-    let likes = Number(post.dataset.likes);
+        let likes = Number(post.dataset.likes) || 0;
+        const isLiked = button.dataset.liked === "true";
 
-    if (button.dataset.liked === "true") {
-        likes--;
-        button.dataset.liked = "false";
-        button.classList.remove("active");
-    } else {
-        likes++;
-        button.dataset.liked = "true";
-        button.classList.add("active");
+        if (isLiked) {
+            likes = Math.max(0, likes - 1);
+            button.dataset.liked = "false";
+            button.classList.remove("active");
+            button.setAttribute("aria-pressed", "false");
+        } else {
+            likes++;
+            button.dataset.liked = "true";
+            button.classList.add("active");
+            button.setAttribute("aria-pressed", "true");
 
-        notifications.unshift(
-            "You liked " + post.querySelector("h3").textContent
-        );
+            const heading = post.querySelector("h3");
+            notifications.unshift("You liked " + (heading ? heading.textContent : "a post"));
+        }
+
+        post.dataset.likes = likes;
+        button.textContent = "❤️ Like " + likes;
+
+        saveData();
+        updateProfile();
+        updateLeaderboard();
     }
 
-    post.dataset.likes = likes;
-    button.textContent = "❤️ Like " + likes;
-
-    saveData();
-    updateProfile();
-    updateLeaderboard();
-}
-    // SAVE
+    // SAVE BUTTON
     function toggleSave(button) {
         const post = button.closest(".post");
         if (!post) return;
 
         const id = post.dataset.id;
+        if (!id) return;
 
-        if (savedIds.includes(id)) {
+        const isSaved = savedIds.includes(id);
+
+        if (isSaved) {
             savedIds = savedIds.filter(item => item !== id);
             button.textContent = "🔖 Save";
+            button.classList.remove("active");
+            button.setAttribute("aria-pressed", "false");
         } else {
             savedIds.push(id);
             button.textContent = "✅ Saved";
-            notifications.unshift("You saved " + post.querySelector("h3").textContent);
+            button.classList.add("active");
+            button.setAttribute("aria-pressed", "true");
+
+            const heading = post.querySelector("h3");
+            notifications.unshift("You saved " + (heading ? heading.textContent : "a post"));
         }
 
         saveData();
         updateSaved();
+    }
+
+    // RESTORE BUTTON STATES
+    function restoreButtonStates(container) {
+        container.querySelectorAll(".post").forEach(post => {
+            const like = post.querySelector(".like-button");
+            const save = post.querySelector(".save-button");
+
+            if (like && like.dataset.liked === "true") {
+                like.classList.add("active");
+                like.setAttribute("aria-pressed", "true");
+            }
+
+            if (save && savedIds.includes(post.dataset.id)) {
+                save.textContent = "✅ Saved";
+                save.classList.add("active");
+                save.setAttribute("aria-pressed", "true");
+            }
+        });
     }
 
     // TRENDING
@@ -104,6 +135,8 @@ function likePost(button) {
         [...document.querySelectorAll("#feed .post")]
             .sort((a, b) => Number(b.dataset.likes) - Number(a.dataset.likes))
             .forEach(post => target.appendChild(post.cloneNode(true)));
+
+        restoreButtonStates(target);
     }
 
     // LEADERBOARD
@@ -140,7 +173,7 @@ function likePost(button) {
             if (!original) return;
 
             const copy = original.cloneNode(true);
-            copy.querySelectorAll("button").forEach(button => button.remove());
+            copy.querySelectorAll(".like-button, .save-button").forEach(button => button.remove());
 
             const remove = document.createElement("button");
             remove.className = "save-button";
@@ -150,6 +183,18 @@ function likePost(button) {
                 savedIds = savedIds.filter(item => item !== id);
                 saveData();
                 updateSaved();
+
+                const originalSave = [...document.querySelectorAll("#feed .post")]
+                    .find(post => post.dataset.id === id);
+
+                if (originalSave) {
+                    const button = originalSave.querySelector(".save-button");
+                    if (button) {
+                        button.textContent = "🔖 Save";
+                        button.classList.remove("active");
+                        button.setAttribute("aria-pressed", "false");
+                    }
+                }
             });
 
             copy.appendChild(remove);
@@ -188,17 +233,21 @@ function likePost(button) {
     // PROFILE
     function updateProfile() {
         const posts = document.querySelectorAll("#feed .post");
-        document.getElementById("postCount").textContent = posts.length;
+        const postCount = document.getElementById("postCount");
+        const likeCount = document.getElementById("likeCount");
+
+        if (postCount) postCount.textContent = posts.length;
 
         let total = 0;
-        posts.forEach(post => total += Number(post.dataset.likes));
+        posts.forEach(post => total += Number(post.dataset.likes) || 0);
 
-        document.getElementById("likeCount").textContent = total;
+        if (likeCount) likeCount.textContent = total;
     }
 
     // SEARCH
     window.searchPosts = function () {
-        const query = document.getElementById("searchInput").value.toLowerCase();
+        const input = document.getElementById("searchInput");
+        const query = input.value.toLowerCase();
 
         document.querySelectorAll("#feed .post").forEach(post => {
             post.style.display = post.textContent.toLowerCase().includes(query) ? "" : "none";
@@ -237,10 +286,13 @@ function likePost(button) {
 
             const like = document.createElement("button");
             like.className = "like-button";
+            like.dataset.liked = "false";
+            like.setAttribute("aria-pressed", "false");
             like.textContent = "❤️ Like 0";
 
             const save = document.createElement("button");
             save.className = "save-button";
+            save.setAttribute("aria-pressed", "false");
             save.textContent = "🔖 Save";
 
             post.append(heading, author, image, description, like, save);
@@ -249,7 +301,9 @@ function likePost(button) {
             form.reset();
             window.closePopup();
             showPage("home");
+
             updateProfile();
+            updateLeaderboard();
         });
     }
 
@@ -278,10 +332,21 @@ function likePost(button) {
 
     // INITIAL SETUP
     document.querySelectorAll("#feed .post").forEach(post => {
-        const button = post.querySelector(".save-button");
+        const like = post.querySelector(".like-button");
+        const save = post.querySelector(".save-button");
 
-        if (button && savedIds.includes(post.dataset.id)) {
-            button.textContent = "✅ Saved";
+        if (like) {
+            like.dataset.liked = like.dataset.liked || "false";
+
+            if (like.dataset.liked === "true") {
+                like.classList.add("active");
+            }
+        }
+
+        if (save && savedIds.includes(post.dataset.id)) {
+            save.textContent = "✅ Saved";
+            save.classList.add("active");
+            save.setAttribute("aria-pressed", "true");
         }
     });
 
